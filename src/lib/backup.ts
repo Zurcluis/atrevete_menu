@@ -35,7 +35,7 @@ class BackupManager {
       backupContent += `-- Backup criado em: ${new Date().toISOString()}\n\n`;
 
       for (const table of tables) {
-        const tableName = (table as any).tablename;
+        const tableName = (table as { tablename: string }).tablename;
         
         const schema = await sql`
           SELECT column_name, data_type, is_nullable, column_default
@@ -48,7 +48,7 @@ class BackupManager {
         backupContent += `DROP TABLE IF EXISTS ${tableName};\n`;
         backupContent += `CREATE TABLE ${tableName} (\n`;
         
-        const columns = (schema as any[]).map(col => {
+        const columns = (schema as Array<{ column_name: string; data_type: string; is_nullable: string; column_default: string | null }>).map(col => {
           let def = `  ${col.column_name} ${col.data_type}`;
           if (col.is_nullable === 'NO') def += ' NOT NULL';
           if (col.column_default) def += ` DEFAULT ${col.column_default}`;
@@ -59,13 +59,13 @@ class BackupManager {
         backupContent += `\n);\n\n`;
 
         const rowsQuery = `SELECT * FROM ${tableName}`;
-        const rows = await (sql as any).unsafe(rowsQuery);
+        const rows = (await sql.unsafe(rowsQuery)) as unknown as unknown[];
         
         if (rows.length > 0) {
           backupContent += `-- Dados da tabela ${tableName}\n`;
           
           for (const row of rows) {
-            const values = Object.values(row as any).map(val => {
+            const values = Object.values(row as Record<string, unknown>).map(val => {
               if (val === null) return 'NULL';
               if (typeof val === 'string') return `'${String(val).replace(/'/g, "''")}'`;
               return val;
@@ -104,7 +104,7 @@ class BackupManager {
       
       for (const statement of statements) {
         if (statement.trim()) {
-          await (sql as any).unsafe(statement.trim());
+          await sql.unsafe(statement.trim());
         }
       }
       

@@ -7,7 +7,6 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { MenuPreview } from '@/components/MenuPreview';
 import clsx from 'clsx';
-import Image from 'next/image';
 
 type OpcaoPrincipal = 'A' | 'B' | 'C' | 'D';
 
@@ -242,7 +241,6 @@ function MenuAtreveteContent() {
                     <MenuPreview
                         opcaoPrincipal={opcaoPrincipal}
                         topping={topping}
-                        fruta={fruta}
                         bebidaQuente={bebidaQuente}
                         customImage={previewImage}
                         className="h-48 w-full max-w-[280px] mx-auto shadow-2xl"
@@ -450,7 +448,6 @@ function MenuAtreveteContent() {
                 <MenuPreview
                     opcaoPrincipal={opcaoPrincipal}
                     topping={topping}
-                    fruta={fruta}
                     bebidaQuente={bebidaQuente}
                     customImage={previewImage}
                 />

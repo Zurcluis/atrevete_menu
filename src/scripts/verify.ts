@@ -16,11 +16,11 @@ async function main() {
     console.log(`   ${process.env.DATABASE_URL.substring(0, 30)}...`);
 
     const sql = NeonDatabase.getInstance();
-    
+
     console.log('\n🔄 Testando conexão...');
     const result = await sql`SELECT version()`;
     console.log(`✅ Conexão estabelecida`);
-    console.log(`   PostgreSQL: ${(result[0] as any).version}`);
+    console.log(`   PostgreSQL: ${(result[0] as { version: string }).version}`);
 
     console.log('\n📊 Verificando tabelas...');
     const tables = await sql`
@@ -29,12 +29,12 @@ async function main() {
       WHERE schemaname = 'public'
       ORDER BY tablename
     `;
-    
+
     if (tables.length === 0) {
       console.log('⚠️  Nenhuma tabela encontrada. Execute as migrações: npm run migrate:up');
     } else {
       console.log(`✅ ${tables.length} tabela(s) encontrada(s):`);
-      tables.forEach((table: any) => {
+      tables.forEach(table => {
         console.log(`   - ${table.tablename}`);
       });
     }

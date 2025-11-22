@@ -58,14 +58,14 @@ class DatabaseMonitor {
 
   async getDatabaseStats() {
     const sql = NeonDatabase.getInstance();
-    
+
     const connections = await sql`
       SELECT count(*) as active_connections
       FROM pg_stat_activity 
       WHERE state = 'active'
     `;
 
-    let tableStats;
+    let tableStats: unknown[];
     try {
       tableStats = await sql`
         SELECT 
@@ -84,11 +84,11 @@ class DatabaseMonitor {
         ORDER BY n_live_tup DESC
         LIMIT 20
       `;
-    } catch (error) {
+    } catch {
       tableStats = [];
     }
 
-    let indexStats;
+    let indexStats: unknown[];
     try {
       indexStats = await sql`
         SELECT 
@@ -103,7 +103,7 @@ class DatabaseMonitor {
         ORDER BY idx_scan DESC
         LIMIT 20
       `;
-    } catch (error) {
+    } catch {
       indexStats = [];
     }
 
@@ -116,7 +116,7 @@ class DatabaseMonitor {
 
   async getSlowQueries() {
     const sql = NeonDatabase.getInstance();
-    
+
     try {
       const slowQueries = await sql`
         SELECT 
@@ -131,9 +131,9 @@ class DatabaseMonitor {
         ORDER BY mean_time DESC
         LIMIT 20
       `;
-      
+
       return slowQueries;
-    } catch (error) {
+    } catch {
       console.warn('pg_stat_statements não disponível');
       return [];
     }
