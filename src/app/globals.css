@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Palette */
+  --atreve-bg: #121013;
+  --atreve-bg-alt: #1A1510;
+  --atreve-primary: #E59A47;
+  --atreve-primary-dark: #BC7532;
+  --atreve-copper: #D79A63;
+  --atreve-wood: #C8945E;
+  --atreve-text-main: #F5EDE3;
+  --atreve-text-muted: #B2AAA2;
+  --atreve-neon: #FF2B33;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Glass Effects */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-blur: 22px;
+  --glass-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--atreve-bg);
+  color: var(--atreve-text-main);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Liquid Glass Utilities */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 24px;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:active {
+  transform: scale(0.98);
+}
+
+.glass-btn-primary {
+  background: linear-gradient(135deg, var(--atreve-primary), var(--atreve-primary-dark));
+  color: #121013;
+  font-weight: 600;
+  border-radius: 20px;
+  box-shadow: 0 4px 15px rgba(229, 154, 71, 0.4);
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.glass-btn-primary:active {
+  transform: scale(0.96);
+  box-shadow: 0 2px 8px rgba(229, 154, 71, 0.3);
+}
+
+.glass-btn-secondary {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(229, 154, 71, 0.6);
+  color: var(--atreve-primary);
+  font-weight: 600;
+  border-radius: 20px;
+  transition: all 0.2s ease;
+}
+
+.glass-btn-secondary:active {
+  background: rgba(229, 154, 71, 0.1);
+  transform: scale(0.96);
+}
+
+/* Typography & Layout Helpers */
+.text-gradient {
+  background: linear-gradient(to right, var(--atreve-primary), var(--atreve-copper));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 20px);
 }
