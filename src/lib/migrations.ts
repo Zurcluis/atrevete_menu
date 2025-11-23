@@ -1,6 +1,7 @@
 import { NeonDatabase } from './database';
 import { readdirSync } from 'fs';
 import { join } from 'path';
+import { pathToFileURL } from 'url';
 
 interface Migration {
   id: number;
@@ -44,7 +45,8 @@ class MigrationManager {
 
     for (const file of files) {
       const migrationPath = join(this.migrationsPath, file);
-      const migrationModule = await import(migrationPath);
+      const fileUrl = pathToFileURL(migrationPath).href;
+      const migrationModule = await import(fileUrl);
       const migration = migrationModule.default || migrationModule;
 
       migrations.push({

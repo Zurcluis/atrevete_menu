@@ -1,0 +1,824 @@
+[
+  {
+    "name": "MENU ATREVE-TE A ESCOLHER",
+    "description": "",
+    "price": 11,
+    "category": "Menus Brunch",
+    "subcategory": "Menus",
+    "configuracao": {
+      "steps": [],
+      "options": {}
+    }
+  },
+  {
+    "name": "Inclui:",
+    "description": "",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "1. Sumo de Laranja Natural",
+    "description": "",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "2. Escolher 1 opção (A",
+    "description": "Descrição: combinação clássica de brunch, com ovos mexidos cremosos, queijo creme e legumes frescos., Torrada 3 Sabores inclui:, mel, Nutella, compota de abóbora, compota de frutos vermelhos Brunch leve, com guacamole fresco e ovos macios. Clássico americano com bacon crocante e ovos mexidos.",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "3. Panquecas",
+    "description": "Escolher:, 1 topping, 1 fruta",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "4. Iogurte com muesli, mel e bagas de goji",
+    "description": "",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "5. Bebida quente (escolher 1):",
+    "description": "Café, Abatanado, Chá, Cevada, Leite com chocolate, Meia de leite, Galão",
+    "price": 0,
+    "category": "Menus Brunch"
+  },
+  {
+    "name": "PÃES DISPONÍVEIS",
+    "description": "Chapata, Cereais, Centeio com amêndoa, Noz, Beterraba",
+    "price": 0,
+    "category": "Menus Brunch",
+    "subcategory": "LISTAS DE ESCOLHA (Brunch)"
+  },
+  {
+    "name": "FRUTAS DISPONÍVEIS",
+    "description": "Abacaxi, Kiwi, Banana, Maçã, Morango",
+    "price": 0,
+    "category": "Menus Brunch",
+    "subcategory": "LISTAS DE ESCOLHA (Brunch)"
+  },
+  {
+    "name": "TOPPINGS DISPONÍVEIS",
+    "description": "Mel, Nutella, Kinder, Pistachio, Manteiga de amendoim, Lottus, Compota de frutos vermelhos, Compota de abóbora",
+    "price": 0,
+    "category": "Menus Brunch",
+    "subcategory": "LISTAS DE ESCOLHA (Brunch)"
+  },
+  {
+    "name": "MENU CROISSANT",
+    "description": "Inclui: 1. Sumo natural 2. Croissant folhado com bacon, queijo e ovos mexidos 3. Iogurte com muesli, mel e bagas de goji 4. Bebida quente (lista acima)",
+    "price": 11,
+    "category": "Menus Brunch",
+    "subcategory": "Menus",
+    "configuracao": {
+      "steps": [],
+      "options": {}
+    }
+  },
+  {
+    "name": "MENU INFANTIL BRUNCH",
+    "description": "Inclui:, Bebida (leite achocolatado, sumo natural ou copo de leite), Torrada (pão à escolha), Ovos mexidos, Mini panqueca (topping à escolha)",
+    "price": 7,
+    "category": "Menus Brunch",
+    "subcategory": "Menus",
+    "configuracao": {
+      "steps": [],
+      "options": {}
+    }
+  },
+  {
+    "name": "Ovos mexidos",
+    "description": "",
+    "price": 2.5,
+    "category": "Menus Brunch",
+    "subcategory": "EXTRAS BRUNCH"
+  },
+  {
+    "name": "Bacon",
+    "description": "",
+    "price": 2.5,
+    "category": "Menus Brunch",
+    "subcategory": "EXTRAS BRUNCH"
+  },
+  {
+    "name": "Couvert",
+    "description": "Pão, manteiga, paté de atum, azeitonas.",
+    "price": 4,
+    "category": "Entradas"
+  },
+  {
+    "name": "Ovos Rotos",
+    "description": "Batatas fritas, presunto, cebola frita e ovos.",
+    "price": 7,
+    "category": "Entradas"
+  },
+  {
+    "name": "Batata com Cheddar e Bacon",
+    "description": "",
+    "price": 7,
+    "category": "Entradas"
+  },
+  {
+    "name": "Batata com Cheddar, Bacon e Cebola Frita",
+    "description": "",
+    "price": 8,
+    "category": "Entradas"
+  },
+  {
+    "name": "Pão D’Alho",
+    "description": "",
+    "price": 4,
+    "category": "Entradas"
+  },
+  {
+    "name": "Pão D’Alho com Queijo",
+    "description": "",
+    "price": 5,
+    "category": "Entradas"
+  },
+  {
+    "name": "Pão D’Alho com Queijo e Bacon",
+    "description": "",
+    "price": 6,
+    "category": "Entradas"
+  },
+  {
+    "name": "Camarão Panado (5 unidades)",
+    "description": "",
+    "price": 5,
+    "category": "Entradas"
+  },
+  {
+    "name": "Alheira no Prato",
+    "description": "Alheira, arroz branco, batata frita, ovo e salada.",
+    "price": 10,
+    "category": "Pratos"
+  },
+  {
+    "name": "Panado/Bife no Prato",
+    "description": "Panado de frango ou bife de frango, arroz branco, batata frita e salada.",
+    "price": 10,
+    "category": "Pratos"
+  },
+  {
+    "name": "Omelete Mista",
+    "description": "Ovos, queijo, fiambre, arroz branco, batata frita e salada.",
+    "price": 9,
+    "category": "Pratos"
+  },
+  {
+    "name": "Tomahawk Maturado (2 pessoas)",
+    "description": "Acompanha arroz branco e batata frita. 55€/kg",
+    "price": 55,
+    "category": "Carnes"
+  },
+  {
+    "name": "T-Bone Maturado (2 pessoas)",
+    "description": "Acompanha arroz e batata frita. 55€/kg",
+    "price": 55,
+    "category": "Carnes"
+  },
+  {
+    "name": "Bife de Vazio 250g",
+    "description": "",
+    "price": 20,
+    "category": "Carnes"
+  },
+  {
+    "name": "Bife de Alcatra 250g",
+    "description": "",
+    "price": 15,
+    "category": "Carnes"
+  },
+  {
+    "name": "Salada de Presunto",
+    "description": "Alface, presunto, tomate cherry, mozzarella, croutones, molho da casa.",
+    "price": 0,
+    "category": "Saladas"
+  },
+  {
+    "name": "Salada de Atum",
+    "description": "Alface, pasta de atum, ovo cozido, mozzarella, azeitonas, croutones, molho da casa.",
+    "price": 0,
+    "category": "Saladas"
+  },
+  {
+    "name": "Salada de Frango",
+    "description": "Alface, bife de frango, tomate cherry, mozzarella, croutones, molho da casa.",
+    "price": 0,
+    "category": "Saladas"
+  },
+  {
+    "name": "Arroz",
+    "description": "",
+    "price": 3.5,
+    "category": "Extras"
+  },
+  {
+    "name": "Salada",
+    "description": "",
+    "price": 3.5,
+    "category": "Extras"
+  },
+  {
+    "name": "Bola de gelado (extra)",
+    "description": "",
+    "price": 1,
+    "category": "Extras"
+  },
+  {
+    "name": "Dose de batata",
+    "description": "",
+    "price": 3.5,
+    "category": "Extras"
+  },
+  {
+    "name": "½ dose de batata",
+    "description": "",
+    "price": 2,
+    "category": "Extras"
+  },
+  {
+    "name": "Ovo frito",
+    "description": "",
+    "price": 1,
+    "category": "Extras"
+  },
+  {
+    "name": "Cachorro Especial",
+    "description": "Pão de cachorro, fiambre, queijo, chouriço, paio, salsicha, molhos e molho especial.",
+    "price": 9,
+    "category": "Cachorros"
+  },
+  {
+    "name": "Cachorro Normal",
+    "description": "Pão de cachorro, fiambre, queijo, chouriço, paio, salsicha e molhos. *Não inclui batata frita.*",
+    "price": 7,
+    "category": "Cachorros"
+  },
+  {
+    "name": "Prego no Pão",
+    "description": "Pão do caco, bife de alcatra, fiambre, ketchup, maionese, mostarda.",
+    "price": 5.5,
+    "category": "Sandes no Pão"
+  },
+  {
+    "name": "Prego Atreve-te",
+    "description": "Pão do caco, bife de alcatra, bacon, queijo, fiambre, ketchup, maionese, mostarda.",
+    "price": 7,
+    "category": "Sandes no Pão"
+  },
+  {
+    "name": "Francesinha no Pão",
+    "description": "",
+    "price": 5,
+    "category": "Sandes no Pão"
+  },
+  {
+    "name": "Panado no Pão",
+    "description": "Pão d’água, panado de frango, alface, ketchup, maionese, mostarda.",
+    "price": 5,
+    "category": "Sandes no Pão"
+  },
+  {
+    "name": "Francesinha Especial Atreve-te",
+    "description": "Pão de forma, fiambre, chouriço, paio, bacon, linguiça, bife de alcatra, queijo, ovo e molho especial.",
+    "price": 11,
+    "category": "Francesinhas"
+  },
+  {
+    "name": "½ Francesinha Especial Atreve-te",
+    "description": "",
+    "price": 8.5,
+    "category": "Francesinhas"
+  },
+  {
+    "name": "Francesinha Especial de Frango",
+    "description": "",
+    "price": 11,
+    "category": "Francesinhas"
+  },
+  {
+    "name": "½ Francesinha Especial de Frango",
+    "description": "",
+    "price": 8.5,
+    "category": "Francesinhas"
+  },
+  {
+    "name": "Francesinha Vegetariana",
+    "description": "Pão de forma, tomate, courgette, hambúrguer vegetariano, cebola caramelizada, ovo, molho especial. *Não inclui batata frita.*",
+    "price": 11,
+    "category": "Francesinhas"
+  },
+  {
+    "name": "Hambúrguer Atreve-te",
+    "description": "Pão brioche, alface, tomate, ketchup, maionese, BBQ, cebola frita, hambúrguer 150g vaca, cheddar e bacon.",
+    "price": 10.5,
+    "category": "Hambúrgueres"
+  },
+  {
+    "name": "Hambúrguer Campestre",
+    "description": "Pão do caco, maionese de alho frito, cebola caramelizada, salada temperada, hambúrguer 150g vaca, queijo brie e mel.",
+    "price": 10.5,
+    "category": "Hambúrgueres"
+  },
+  {
+    "name": "Hambúrguer Especial",
+    "description": "Pão de hambúrguer, fiambre, chouriço, paio, bacon, hambúrguer 150g, queijo, ovo, molho especial. *Não inclui batata frita.*",
+    "price": 11,
+    "category": "Hambúrgueres"
+  },
+  {
+    "name": "Brownie com bola de gelado",
+    "description": "",
+    "price": 6,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "Cheesecake frutos vermelhos / maracujá",
+    "description": "",
+    "price": 4.5,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "Petit gâteau com bola de gelado",
+    "description": "",
+    "price": 5,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "Mousse de chocolate",
+    "description": "",
+    "price": 4,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "Tábua de fruta",
+    "description": "",
+    "price": 4,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "2 bolas de gelado",
+    "description": "",
+    "price": 3.5,
+    "category": "Sobremesas"
+  },
+  {
+    "name": "Clássica (mel)",
+    "description": "",
+    "price": 4,
+    "category": "Panquecas / Waffles",
+    "subcategory": "PANQUECAS"
+  },
+  {
+    "name": "Nutella",
+    "description": "",
+    "price": 5,
+    "category": "Panquecas / Waffles",
+    "subcategory": "PANQUECAS"
+  },
+  {
+    "name": "Kinder Bueno",
+    "description": "",
+    "price": 5,
+    "category": "Panquecas / Waffles",
+    "subcategory": "PANQUECAS"
+  },
+  {
+    "name": "Lottus",
+    "description": "",
+    "price": 5.5,
+    "category": "Panquecas / Waffles",
+    "subcategory": "PANQUECAS"
+  },
+  {
+    "name": "Pistachio",
+    "description": "",
+    "price": 6,
+    "category": "Panquecas / Waffles",
+    "subcategory": "PANQUECAS"
+  },
+  {
+    "name": "Clássica",
+    "description": "",
+    "price": 5,
+    "category": "Panquecas / Waffles",
+    "subcategory": "WAFFLES"
+  },
+  {
+    "name": "Nutella",
+    "description": "",
+    "price": 6,
+    "category": "Panquecas / Waffles",
+    "subcategory": "WAFFLES"
+  },
+  {
+    "name": "Kinder Bueno",
+    "description": "",
+    "price": 6,
+    "category": "Panquecas / Waffles",
+    "subcategory": "WAFFLES"
+  },
+  {
+    "name": "Lottus",
+    "description": "",
+    "price": 6.5,
+    "category": "Panquecas / Waffles",
+    "subcategory": "WAFFLES"
+  },
+  {
+    "name": "Pistachio",
+    "description": "Extra: bola de gelado — 1,00€",
+    "price": 7,
+    "category": "Panquecas / Waffles",
+    "subcategory": "WAFFLES"
+  },
+  {
+    "name": "3 Sabores",
+    "description": "",
+    "price": 3.25,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "½ 3 Sabores",
+    "description": "",
+    "price": 2.25,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Pão de forma",
+    "description": "",
+    "price": 1.6,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "½ Pão de forma",
+    "description": "",
+    "price": 1,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Torrada Especial",
+    "description": "",
+    "price": 2.7,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "½ Torrada Especial",
+    "description": "",
+    "price": 1.7,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta Mista",
+    "description": "",
+    "price": 2.7,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta Mista Especial",
+    "description": "",
+    "price": 5,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta Americana",
+    "description": "",
+    "price": 6,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta de Atum",
+    "description": "",
+    "price": 6,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta Philadelphia",
+    "description": "",
+    "price": 7.5,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta de Abacate",
+    "description": "",
+    "price": 7.5,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Tosta de Bacon",
+    "description": "",
+    "price": 7.5,
+    "category": "Torradas / Tostas"
+  },
+  {
+    "name": "Papas de aveia com topping, muesli e fruta",
+    "description": "",
+    "price": 5,
+    "category": "Bowls"
+  },
+  {
+    "name": "Iogurte natural com topping, muesli e fruta",
+    "description": "",
+    "price": 5,
+    "category": "Bowls"
+  },
+  {
+    "name": "Iogurte pequeno (granola, mel, goji)",
+    "description": "",
+    "price": 3.5,
+    "category": "Bowls"
+  },
+  {
+    "name": "Caneca Fino",
+    "description": "",
+    "price": 3,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Caneca Panache",
+    "description": "",
+    "price": 3,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Tango",
+    "description": "",
+    "price": 1.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Super Bock 0,33L",
+    "description": "",
+    "price": 1.4,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Super Bock Mini",
+    "description": "",
+    "price": 1.1,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Super Bock Stout",
+    "description": "",
+    "price": 1.6,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Super Bock 1927",
+    "description": "",
+    "price": 3.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Super Bock sem álcool",
+    "description": "",
+    "price": 1.6,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Sagres 0,33L",
+    "description": "",
+    "price": 1.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Sagres Mini",
+    "description": "",
+    "price": 1.2,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "3 Monts 0,33L",
+    "description": "",
+    "price": 4,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "3 Monts 0,75L",
+    "description": "",
+    "price": 10,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Gulden Draak Brewmaster",
+    "description": "",
+    "price": 16.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Gulden Draak 0,33L",
+    "description": "",
+    "price": 5.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Gulden Draak 0,75L",
+    "description": "",
+    "price": 13.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Chimay Reserva 0,33L",
+    "description": "",
+    "price": 5.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Chimay Reserva 0,75L",
+    "description": "",
+    "price": 13.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Erdinger 0,5L",
+    "description": "",
+    "price": 4.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Kwak 0,33L",
+    "description": "",
+    "price": 5.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Kwak 0,75L",
+    "description": "",
+    "price": 13,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Heineken",
+    "description": "",
+    "price": 1.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Somersby",
+    "description": "",
+    "price": 2.5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "La Trappe 0,33L",
+    "description": "",
+    "price": 5,
+    "category": "Cervejas & Sidras"
+  },
+  {
+    "name": "Gin Gordon’s",
+    "description": "",
+    "price": 7,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Whisky Bushmills",
+    "description": "",
+    "price": 3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Whisky Jameson",
+    "description": "",
+    "price": 3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Gin Bulldog",
+    "description": "",
+    "price": 9,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Gin Tanqueray",
+    "description": "",
+    "price": 8,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Gin Beefeater",
+    "description": "",
+    "price": 10,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Martini",
+    "description": "",
+    "price": 1.3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Licor Beirão",
+    "description": "",
+    "price": 2.5,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Macieira",
+    "description": "",
+    "price": 3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Martini com cerveja",
+    "description": "",
+    "price": 1.7,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Ricard",
+    "description": "",
+    "price": 2,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Aldeia Velha",
+    "description": "",
+    "price": 1.5,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Alhambra 0,33L",
+    "description": "",
+    "price": 3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Amêndoa amarga",
+    "description": "",
+    "price": 2,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Favaios",
+    "description": "",
+    "price": 1.3,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Favaios com cerveja",
+    "description": "",
+    "price": 1.7,
+    "category": "Digestivos & Gins"
+  },
+  {
+    "name": "Porto Tinto (copo)",
+    "description": "",
+    "price": 1.5,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Porto Branco (copo)",
+    "description": "",
+    "price": 1.5,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Piano Maduro Branco 0,75L",
+    "description": "",
+    "price": 9,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Piano Maduro Tinto 0,75L",
+    "description": "",
+    "price": 9,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Quinta Amares Verde Branco 0,75L",
+    "description": "",
+    "price": 8,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Barão do Vilar 0,75L",
+    "description": "",
+    "price": 14,
+    "category": "Vinhos"
+  },
+  {
+    "name": "Frutos vermelhos",
+    "description": "",
+    "price": 19,
+    "category": "Sangrias"
+  },
+  {
+    "name": "Maçã verde",
+    "description": "",
+    "price": 19,
+    "category": "Sangrias"
+  },
+  {
+    "name": "Maracujá",
+    "description": "",
+    "price": 19,
+    "category": "Sangrias"
+  }
+]

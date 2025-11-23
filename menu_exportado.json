@@ -1,0 +1,1104 @@
+{
+  "versao": "1.0",
+  "data_exportacao": "2025-11-23T14:25:01.438Z",
+  "total_categorias": 22,
+  "total_produtos": 132,
+  "categorias": [
+    {
+      "id": 19,
+      "nome": "Menus Brunch",
+      "ordem": 1,
+      "total_pratos": 14,
+      "pratos": [
+        {
+          "id": 3,
+          "nome": "1. Sumo de Laranja Natural",
+          "descricao": "",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 4,
+          "nome": "2. Escolher 1 opção (A",
+          "descricao": "Descrição: combinação clássica de brunch, com ovos mexidos cremosos, queijo creme e legumes frescos., Torrada 3 Sabores inclui:, mel, Nutella, compota de abóbora, compota de frutos vermelhos Brunch leve, com guacamole fresco e ovos macios. Clássico americano com bacon crocante e ovos mexidos.",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 5,
+          "nome": "3. Panquecas",
+          "descricao": "Escolher:, 1 topping, 1 fruta",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 6,
+          "nome": "4. Iogurte com muesli, mel e bagas de goji",
+          "descricao": "",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 7,
+          "nome": "5. Bebida quente (escolher 1):",
+          "descricao": "Café, Abatanado, Chá, Cevada, Leite com chocolate, Meia de leite, Galão",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 14,
+          "nome": "Bacon",
+          "descricao": "",
+          "preco": 2.5,
+          "imagem": null
+        },
+        {
+          "id": 9,
+          "nome": "FRUTAS DISPONÍVEIS",
+          "descricao": "Abacaxi, Kiwi, Banana, Maçã, Morango",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 2,
+          "nome": "Inclui:",
+          "descricao": "",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 1,
+          "nome": "MENU ATREVE-TE A ESCOLHER",
+          "descricao": "",
+          "preco": 11,
+          "imagem": null
+        },
+        {
+          "id": 11,
+          "nome": "MENU CROISSANT",
+          "descricao": "Inclui: 1. Sumo natural 2. Croissant folhado com bacon, queijo e ovos mexidos 3. Iogurte com muesli, mel e bagas de goji 4. Bebida quente (lista acima)",
+          "preco": 11,
+          "imagem": null
+        },
+        {
+          "id": 12,
+          "nome": "MENU INFANTIL BRUNCH",
+          "descricao": "Inclui:, Bebida (leite achocolatado, sumo natural ou copo de leite), Torrada (pão à escolha), Ovos mexidos, Mini panqueca (topping à escolha)",
+          "preco": 7,
+          "imagem": null
+        },
+        {
+          "id": 13,
+          "nome": "Ovos mexidos",
+          "descricao": "",
+          "preco": 2.5,
+          "imagem": null
+        },
+        {
+          "id": 8,
+          "nome": "PÃES DISPONÍVEIS",
+          "descricao": "Chapata, Cereais, Centeio com amêndoa, Noz, Beterraba",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 10,
+          "nome": "TOPPINGS DISPONÍVEIS",
+          "descricao": "Mel, Nutella, Kinder, Pistachio, Manteiga de amendoim, Lottus, Compota de frutos vermelhos, Compota de abóbora",
+          "preco": 0,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "nome": "Entradas",
+      "ordem": 2,
+      "total_pratos": 8,
+      "pratos": [
+        {
+          "id": 17,
+          "nome": "Batata com Cheddar e Bacon",
+          "descricao": "",
+          "preco": 7,
+          "imagem": null
+        },
+        {
+          "id": 18,
+          "nome": "Batata com Cheddar, Bacon e Cebola Frita",
+          "descricao": "",
+          "preco": 8,
+          "imagem": null
+        },
+        {
+          "id": 22,
+          "nome": "Camarão Panado (5 unidades)",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 15,
+          "nome": "Couvert",
+          "descricao": "Pão, manteiga, paté de atum, azeitonas.",
+          "preco": 4,
+          "imagem": null
+        },
+        {
+          "id": 16,
+          "nome": "Ovos Rotos",
+          "descricao": "Batatas fritas, presunto, cebola frita e ovos.",
+          "preco": 7,
+          "imagem": null
+        },
+        {
+          "id": 19,
+          "nome": "Pão D’Alho",
+          "descricao": "",
+          "preco": 4,
+          "imagem": null
+        },
+        {
+          "id": 20,
+          "nome": "Pão D’Alho com Queijo",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 21,
+          "nome": "Pão D’Alho com Queijo e Bacon",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "nome": "Pratos",
+      "ordem": 3,
+      "total_pratos": 3,
+      "pratos": [
+        {
+          "id": 23,
+          "nome": "Alheira no Prato",
+          "descricao": "Alheira, arroz branco, batata frita, ovo e salada.",
+          "preco": 10,
+          "imagem": null
+        },
+        {
+          "id": 25,
+          "nome": "Omelete Mista",
+          "descricao": "Ovos, queijo, fiambre, arroz branco, batata frita e salada.",
+          "preco": 9,
+          "imagem": null
+        },
+        {
+          "id": 24,
+          "nome": "Panado/Bife no Prato",
+          "descricao": "Panado de frango ou bife de frango, arroz branco, batata frita e salada.",
+          "preco": 10,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "nome": "Carnes",
+      "ordem": 4,
+      "total_pratos": 4,
+      "pratos": [
+        {
+          "id": 29,
+          "nome": "Bife de Alcatra 250g",
+          "descricao": "",
+          "preco": 15,
+          "imagem": null
+        },
+        {
+          "id": 28,
+          "nome": "Bife de Vazio 250g",
+          "descricao": "",
+          "preco": 20,
+          "imagem": null
+        },
+        {
+          "id": 27,
+          "nome": "T-Bone Maturado (2 pessoas)",
+          "descricao": "Acompanha arroz e batata frita. 55€/kg",
+          "preco": 55,
+          "imagem": null
+        },
+        {
+          "id": 26,
+          "nome": "Tomahawk Maturado (2 pessoas)",
+          "descricao": "Acompanha arroz branco e batata frita. 55€/kg",
+          "preco": 55,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "nome": "Saladas",
+      "ordem": 5,
+      "total_pratos": 3,
+      "pratos": [
+        {
+          "id": 31,
+          "nome": "Salada de Atum",
+          "descricao": "Alface, pasta de atum, ovo cozido, mozzarella, azeitonas, croutones, molho da casa.",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 32,
+          "nome": "Salada de Frango",
+          "descricao": "Alface, bife de frango, tomate cherry, mozzarella, croutones, molho da casa.",
+          "preco": 0,
+          "imagem": null
+        },
+        {
+          "id": 30,
+          "nome": "Salada de Presunto",
+          "descricao": "Alface, presunto, tomate cherry, mozzarella, croutones, molho da casa.",
+          "preco": 0,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "nome": "Extras",
+      "ordem": 6,
+      "total_pratos": 6,
+      "pratos": [
+        {
+          "id": 33,
+          "nome": "Arroz",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 35,
+          "nome": "Bola de gelado (extra)",
+          "descricao": "",
+          "preco": 1,
+          "imagem": null
+        },
+        {
+          "id": 36,
+          "nome": "Dose de batata",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 38,
+          "nome": "Ovo frito",
+          "descricao": "",
+          "preco": 1,
+          "imagem": null
+        },
+        {
+          "id": 34,
+          "nome": "Salada",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 37,
+          "nome": "½ dose de batata",
+          "descricao": "",
+          "preco": 2,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "nome": "Cachorros",
+      "ordem": 7,
+      "total_pratos": 2,
+      "pratos": [
+        {
+          "id": 39,
+          "nome": "Cachorro Especial",
+          "descricao": "Pão de cachorro, fiambre, queijo, chouriço, paio, salsicha, molhos e molho especial.",
+          "preco": 9,
+          "imagem": null
+        },
+        {
+          "id": 40,
+          "nome": "Cachorro Normal",
+          "descricao": "Pão de cachorro, fiambre, queijo, chouriço, paio, salsicha e molhos. *Não inclui batata frita.*",
+          "preco": 7,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "nome": "Sandes no Pão",
+      "ordem": 8,
+      "total_pratos": 4,
+      "pratos": [
+        {
+          "id": 43,
+          "nome": "Francesinha no Pão",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 44,
+          "nome": "Panado no Pão",
+          "descricao": "Pão d’água, panado de frango, alface, ketchup, maionese, mostarda.",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 42,
+          "nome": "Prego Atreve-te",
+          "descricao": "Pão do caco, bife de alcatra, bacon, queijo, fiambre, ketchup, maionese, mostarda.",
+          "preco": 7,
+          "imagem": null
+        },
+        {
+          "id": 41,
+          "nome": "Prego no Pão",
+          "descricao": "Pão do caco, bife de alcatra, fiambre, ketchup, maionese, mostarda.",
+          "preco": 5.5,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "nome": "Francesinhas",
+      "ordem": 9,
+      "total_pratos": 5,
+      "pratos": [
+        {
+          "id": 45,
+          "nome": "Francesinha Especial Atreve-te",
+          "descricao": "Pão de forma, fiambre, chouriço, paio, bacon, linguiça, bife de alcatra, queijo, ovo e molho especial.",
+          "preco": 11,
+          "imagem": null
+        },
+        {
+          "id": 47,
+          "nome": "Francesinha Especial de Frango",
+          "descricao": "",
+          "preco": 11,
+          "imagem": null
+        },
+        {
+          "id": 49,
+          "nome": "Francesinha Vegetariana",
+          "descricao": "Pão de forma, tomate, courgette, hambúrguer vegetariano, cebola caramelizada, ovo, molho especial. *Não inclui batata frita.*",
+          "preco": 11,
+          "imagem": null
+        },
+        {
+          "id": 46,
+          "nome": "½ Francesinha Especial Atreve-te",
+          "descricao": "",
+          "preco": 8.5,
+          "imagem": null
+        },
+        {
+          "id": 48,
+          "nome": "½ Francesinha Especial de Frango",
+          "descricao": "",
+          "preco": 8.5,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "nome": "Hambúrgueres",
+      "ordem": 10,
+      "total_pratos": 3,
+      "pratos": [
+        {
+          "id": 50,
+          "nome": "Hambúrguer Atreve-te",
+          "descricao": "Pão brioche, alface, tomate, ketchup, maionese, BBQ, cebola frita, hambúrguer 150g vaca, cheddar e bacon.",
+          "preco": 10.5,
+          "imagem": null
+        },
+        {
+          "id": 51,
+          "nome": "Hambúrguer Campestre",
+          "descricao": "Pão do caco, maionese de alho frito, cebola caramelizada, salada temperada, hambúrguer 150g vaca, queijo brie e mel.",
+          "preco": 10.5,
+          "imagem": null
+        },
+        {
+          "id": 52,
+          "nome": "Hambúrguer Especial",
+          "descricao": "Pão de hambúrguer, fiambre, chouriço, paio, bacon, hambúrguer 150g, queijo, ovo, molho especial. *Não inclui batata frita.*",
+          "preco": 11,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "nome": "Sobremesas",
+      "ordem": 11,
+      "total_pratos": 6,
+      "pratos": [
+        {
+          "id": 58,
+          "nome": "2 bolas de gelado",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 53,
+          "nome": "Brownie com bola de gelado",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 54,
+          "nome": "Cheesecake frutos vermelhos / maracujá",
+          "descricao": "",
+          "preco": 4.5,
+          "imagem": null
+        },
+        {
+          "id": 56,
+          "nome": "Mousse de chocolate",
+          "descricao": "",
+          "preco": 4,
+          "imagem": null
+        },
+        {
+          "id": 55,
+          "nome": "Petit gâteau com bola de gelado",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 57,
+          "nome": "Tábua de fruta",
+          "descricao": "",
+          "preco": 4,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "nome": "Panquecas & Waffles",
+      "ordem": 11,
+      "total_pratos": 0,
+      "pratos": []
+    },
+    {
+      "id": 30,
+      "nome": "Panquecas / Waffles",
+      "ordem": 12,
+      "total_pratos": 10,
+      "pratos": [
+        {
+          "id": 64,
+          "nome": "Clássica",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 59,
+          "nome": "Clássica (mel)",
+          "descricao": "",
+          "preco": 4,
+          "imagem": null
+        },
+        {
+          "id": 61,
+          "nome": "Kinder Bueno",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 66,
+          "nome": "Kinder Bueno",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 67,
+          "nome": "Lottus",
+          "descricao": "",
+          "preco": 6.5,
+          "imagem": null
+        },
+        {
+          "id": 62,
+          "nome": "Lottus",
+          "descricao": "",
+          "preco": 5.5,
+          "imagem": null
+        },
+        {
+          "id": 60,
+          "nome": "Nutella",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 65,
+          "nome": "Nutella",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 63,
+          "nome": "Pistachio",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 68,
+          "nome": "Pistachio",
+          "descricao": "Extra: bola de gelado — 1,00€",
+          "preco": 7,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "nome": "Torradas & Tostas",
+      "ordem": 12,
+      "total_pratos": 0,
+      "pratos": []
+    },
+    {
+      "id": 31,
+      "nome": "Torradas / Tostas",
+      "ordem": 13,
+      "total_pratos": 13,
+      "pratos": [
+        {
+          "id": 69,
+          "nome": "3 Sabores",
+          "descricao": "",
+          "preco": 3.25,
+          "imagem": null
+        },
+        {
+          "id": 71,
+          "nome": "Pão de forma",
+          "descricao": "",
+          "preco": 1.6,
+          "imagem": null
+        },
+        {
+          "id": 73,
+          "nome": "Torrada Especial",
+          "descricao": "",
+          "preco": 2.7,
+          "imagem": null
+        },
+        {
+          "id": 77,
+          "nome": "Tosta Americana",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 75,
+          "nome": "Tosta Mista",
+          "descricao": "",
+          "preco": 2.7,
+          "imagem": null
+        },
+        {
+          "id": 76,
+          "nome": "Tosta Mista Especial",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 79,
+          "nome": "Tosta Philadelphia",
+          "descricao": "",
+          "preco": 7.5,
+          "imagem": null
+        },
+        {
+          "id": 80,
+          "nome": "Tosta de Abacate",
+          "descricao": "",
+          "preco": 7.5,
+          "imagem": null
+        },
+        {
+          "id": 78,
+          "nome": "Tosta de Atum",
+          "descricao": "",
+          "preco": 6,
+          "imagem": null
+        },
+        {
+          "id": 81,
+          "nome": "Tosta de Bacon",
+          "descricao": "",
+          "preco": 7.5,
+          "imagem": null
+        },
+        {
+          "id": 70,
+          "nome": "½ 3 Sabores",
+          "descricao": "",
+          "preco": 2.25,
+          "imagem": null
+        },
+        {
+          "id": 72,
+          "nome": "½ Pão de forma",
+          "descricao": "",
+          "preco": 1,
+          "imagem": null
+        },
+        {
+          "id": 74,
+          "nome": "½ Torrada Especial",
+          "descricao": "",
+          "preco": 1.7,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "nome": "Bowls",
+      "ordem": 14,
+      "total_pratos": 3,
+      "pratos": [
+        {
+          "id": 83,
+          "nome": "Iogurte natural com topping, muesli e fruta",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 84,
+          "nome": "Iogurte pequeno (granola, mel, goji)",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 82,
+          "nome": "Papas de aveia com topping, muesli e fruta",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "nome": "Infantil",
+      "ordem": 14,
+      "total_pratos": 0,
+      "pratos": []
+    },
+    {
+      "id": 33,
+      "nome": "Cervejas & Sidras",
+      "ordem": 15,
+      "total_pratos": 23,
+      "pratos": [
+        {
+          "id": 95,
+          "nome": "3 Monts 0,33L",
+          "descricao": "",
+          "preco": 4,
+          "imagem": null
+        },
+        {
+          "id": 96,
+          "nome": "3 Monts 0,75L",
+          "descricao": "",
+          "preco": 10,
+          "imagem": null
+        },
+        {
+          "id": 85,
+          "nome": "Caneca Fino",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        },
+        {
+          "id": 86,
+          "nome": "Caneca Panache",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        },
+        {
+          "id": 100,
+          "nome": "Chimay Reserva 0,33L",
+          "descricao": "",
+          "preco": 5.5,
+          "imagem": null
+        },
+        {
+          "id": 101,
+          "nome": "Chimay Reserva 0,75L",
+          "descricao": "",
+          "preco": 13.5,
+          "imagem": null
+        },
+        {
+          "id": 102,
+          "nome": "Erdinger 0,5L",
+          "descricao": "",
+          "preco": 4.5,
+          "imagem": null
+        },
+        {
+          "id": 98,
+          "nome": "Gulden Draak 0,33L",
+          "descricao": "",
+          "preco": 5.5,
+          "imagem": null
+        },
+        {
+          "id": 99,
+          "nome": "Gulden Draak 0,75L",
+          "descricao": "",
+          "preco": 13.5,
+          "imagem": null
+        },
+        {
+          "id": 97,
+          "nome": "Gulden Draak Brewmaster",
+          "descricao": "",
+          "preco": 16.5,
+          "imagem": null
+        },
+        {
+          "id": 105,
+          "nome": "Heineken",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        },
+        {
+          "id": 103,
+          "nome": "Kwak 0,33L",
+          "descricao": "",
+          "preco": 5.5,
+          "imagem": null
+        },
+        {
+          "id": 104,
+          "nome": "Kwak 0,75L",
+          "descricao": "",
+          "preco": 13,
+          "imagem": null
+        },
+        {
+          "id": 107,
+          "nome": "La Trappe 0,33L",
+          "descricao": "",
+          "preco": 5,
+          "imagem": null
+        },
+        {
+          "id": 93,
+          "nome": "Sagres 0,33L",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        },
+        {
+          "id": 94,
+          "nome": "Sagres Mini",
+          "descricao": "",
+          "preco": 1.2,
+          "imagem": null
+        },
+        {
+          "id": 106,
+          "nome": "Somersby",
+          "descricao": "",
+          "preco": 2.5,
+          "imagem": null
+        },
+        {
+          "id": 88,
+          "nome": "Super Bock 0,33L",
+          "descricao": "",
+          "preco": 1.4,
+          "imagem": null
+        },
+        {
+          "id": 91,
+          "nome": "Super Bock 1927",
+          "descricao": "",
+          "preco": 3.5,
+          "imagem": null
+        },
+        {
+          "id": 89,
+          "nome": "Super Bock Mini",
+          "descricao": "",
+          "preco": 1.1,
+          "imagem": null
+        },
+        {
+          "id": 90,
+          "nome": "Super Bock Stout",
+          "descricao": "",
+          "preco": 1.6,
+          "imagem": null
+        },
+        {
+          "id": 92,
+          "nome": "Super Bock sem álcool",
+          "descricao": "",
+          "preco": 1.6,
+          "imagem": null
+        },
+        {
+          "id": 87,
+          "nome": "Tango",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "nome": "Digestivos & Gins",
+      "ordem": 16,
+      "total_pratos": 16,
+      "pratos": [
+        {
+          "id": 119,
+          "nome": "Aldeia Velha",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        },
+        {
+          "id": 120,
+          "nome": "Alhambra 0,33L",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        },
+        {
+          "id": 121,
+          "nome": "Amêndoa amarga",
+          "descricao": "",
+          "preco": 2,
+          "imagem": null
+        },
+        {
+          "id": 122,
+          "nome": "Favaios",
+          "descricao": "",
+          "preco": 1.3,
+          "imagem": null
+        },
+        {
+          "id": 123,
+          "nome": "Favaios com cerveja",
+          "descricao": "",
+          "preco": 1.7,
+          "imagem": null
+        },
+        {
+          "id": 113,
+          "nome": "Gin Beefeater",
+          "descricao": "",
+          "preco": 10,
+          "imagem": null
+        },
+        {
+          "id": 111,
+          "nome": "Gin Bulldog",
+          "descricao": "",
+          "preco": 9,
+          "imagem": null
+        },
+        {
+          "id": 108,
+          "nome": "Gin Gordon’s",
+          "descricao": "",
+          "preco": 7,
+          "imagem": null
+        },
+        {
+          "id": 112,
+          "nome": "Gin Tanqueray",
+          "descricao": "",
+          "preco": 8,
+          "imagem": null
+        },
+        {
+          "id": 115,
+          "nome": "Licor Beirão",
+          "descricao": "",
+          "preco": 2.5,
+          "imagem": null
+        },
+        {
+          "id": 116,
+          "nome": "Macieira",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        },
+        {
+          "id": 114,
+          "nome": "Martini",
+          "descricao": "",
+          "preco": 1.3,
+          "imagem": null
+        },
+        {
+          "id": 117,
+          "nome": "Martini com cerveja",
+          "descricao": "",
+          "preco": 1.7,
+          "imagem": null
+        },
+        {
+          "id": 118,
+          "nome": "Ricard",
+          "descricao": "",
+          "preco": 2,
+          "imagem": null
+        },
+        {
+          "id": 109,
+          "nome": "Whisky Bushmills",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        },
+        {
+          "id": 110,
+          "nome": "Whisky Jameson",
+          "descricao": "",
+          "preco": 3,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "nome": "Cervejas & Cidras",
+      "ordem": 16,
+      "total_pratos": 0,
+      "pratos": []
+    },
+    {
+      "id": 35,
+      "nome": "Vinhos",
+      "ordem": 17,
+      "total_pratos": 6,
+      "pratos": [
+        {
+          "id": 129,
+          "nome": "Barão do Vilar 0,75L",
+          "descricao": "",
+          "preco": 14,
+          "imagem": null
+        },
+        {
+          "id": 126,
+          "nome": "Piano Maduro Branco 0,75L",
+          "descricao": "",
+          "preco": 9,
+          "imagem": null
+        },
+        {
+          "id": 127,
+          "nome": "Piano Maduro Tinto 0,75L",
+          "descricao": "",
+          "preco": 9,
+          "imagem": null
+        },
+        {
+          "id": 125,
+          "nome": "Porto Branco (copo)",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        },
+        {
+          "id": 124,
+          "nome": "Porto Tinto (copo)",
+          "descricao": "",
+          "preco": 1.5,
+          "imagem": null
+        },
+        {
+          "id": 128,
+          "nome": "Quinta Amares Verde Branco 0,75L",
+          "descricao": "",
+          "preco": 8,
+          "imagem": null
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "nome": "Sangrias",
+      "ordem": 18,
+      "total_pratos": 3,
+      "pratos": [
+        {
+          "id": 130,
+          "nome": "Frutos vermelhos",
+          "descricao": "",
+          "preco": 19,
+          "imagem": null
+        },
+        {
+          "id": 132,
+          "nome": "Maracujá",
+          "descricao": "",
+          "preco": 19,
+          "imagem": null
+        },
+        {
+          "id": 131,
+          "nome": "Maçã verde",
+          "descricao": "",
+          "preco": 19,
+          "imagem": null
+        }
+      ]
+    }
+  ]
+}
