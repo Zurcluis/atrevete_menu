@@ -1,223 +1,143 @@
 'use client';
 
+import { useMenu, usePratos } from '@/hooks/useMenu';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useStore } from '@/store/store';
-import { Dish } from '@/types';
-import { CategoryNav } from '@/components/CategoryNav';
-import { DishCard } from '@/components/DishCard';
-import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
-import Image from 'next/image';
+import { useCartStore } from '@/store/cart-store';
 
 export default function MenuPage() {
-    const router = useRouter();
-    const {
-        categories,
-        dishes,
-        ingredients,
-        addToOrder,
-        selectedTableId,
-        seatNumber,
-        getCurrentOrder
-    } = useStore();
+  const router = useRouter();
+  const { categorias, loading: loadingCategorias } = useMenu();
+  const [categoriaAtiva, setCategoriaAtiva] = useState<number | null>(null);
+  const { pratos, loading: loadingPratos } = usePratos(categoriaAtiva);
+  const addItem = useCartStore((state) => state.addItem);
 
-    const [activeCategory, setActiveCategory] = useState(categories[0]?.id || '');
+  const handleAdicionarAoCarrinho = (prato: {
+    id: number;
+    nome: string;
+    preco: number;
+    imagem: string | null;
+  }) => {
+    addItem({
+      id: prato.id.toString(),
+      name: prato.nome,
+      price: prato.preco,
+      quantity: 1,
+      image: prato.imagem || '/menus/placeholder.png',
+    });
+  };
 
-    const currentOrder = getCurrentOrder();
-    const cartItemCount = currentOrder?.itens.reduce((acc, item) => acc + item.quantidade, 0) || 0;
-
-    const filteredDishes = dishes.filter(d => d.categoriaId === activeCategory);
-
-    const fixedMenus = filteredDishes.filter(d => d.id.startsWith('menu_'));
-    const otherDishes = filteredDishes.filter(d => !d.id.startsWith('menu_'));
-
-    const handleAddDish = (dish: Dish) => {
-        if (!selectedTableId) return;
-
-        addToOrder(selectedTableId, {
-            nomePrato: dish.nome,
-            pratoId: dish.id,
-            quantidade: 1,
-            precoUnitario: dish.precoBase,
-            isPersonalizado: false
-        });
-    };
-
-    const handleViewTable = (dish: Dish) => {
-        router.push(`/mesa-view?dishId=${dish.id}`);
-    };
-
-    const handleAddExtra = (extraId: string, nome: string, preco: number) => {
-        if (!selectedTableId) return;
-        addToOrder(selectedTableId, {
-            nomePrato: nome,
-            quantidade: 1,
-            precoUnitario: preco,
-            isPersonalizado: false,
-            pratoId: extraId
-        });
-    };
-
-    const handleRestart = () => {
-        if (confirm('Recomeçar do início? Irá perder a seleção de mesa e pedidos atuais.')) {
-            // Clear localStorage to ensure fresh start
-            localStorage.clear();
-            // Force redirect to root
-            window.location.href = '/';
-        }
-    };
-
-    const extras = ingredients.filter(i => i.tipo === 'proteina' && i.precoExtra > 0);
-
-    const getMenuImage = (menuId: string) => {
-        if (menuId === 'menu_atrevete') return '/menus/atrevete_a_escolher/completo.png';
-        if (menuId === 'menu_croissant') return '/menus/menu_croissant.png';
-        if (menuId === 'menu_infantil') return '/menus/B.png';
-        return '';
-    };
-
+  if (loadingCategorias) {
     return (
-        <div className="min-h-screen pb-32 relative">
-            {/* Header */}
-            <div className="pt-6 px-4 flex justify-between items-center mb-2">
-                <div>
-                    <h1 className="text-2xl font-bold text-gradient">Menu</h1>
-                    {selectedTableId && (
-                        <p className="text-xs text-[var(--atreve-text-muted)]">
-                            Mesa {selectedTableId.replace('mesa_', '').toUpperCase()} • Lugar {seatNumber}
-                        </p>
-                    )}
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <button 
-                        onClick={handleRestart}
-                        className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] text-xs text-[var(--atreve-text-muted)] hover:text-white hover:border-[var(--atreve-primary)] transition-all"
-                    >
-                        <span>🔄</span>
-                        <span className="hidden sm:inline">Recomeçar</span>
-                    </button>
-
-                    <div className="relative">
-                        <Button
-                            variant="secondary"
-                            className="!p-2 rounded-full w-10 h-10 flex items-center justify-center"
-                            onClick={() => router.push('/cart')}
-                        >
-                            🛒
-                        </Button>
-                        {cartItemCount > 0 && (
-                            <span className="absolute -top-1 -right-1 bg-[var(--atreve-neon)] text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full">
-                                {cartItemCount}
-                            </span>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            {/* Top Tabs */}
-            <CategoryNav
-                categories={categories}
-                activeCategoryId={activeCategory}
-                onSelectCategory={setActiveCategory}
-            />
-
-            <div className="px-4">
-                {/* BRUNCH CATEGORY - Special Layout */}
-                {activeCategory === 'cat_brunch' && (
-                    <div className="flex flex-col gap-6">
-                        {/* Fixed Menus with Images */}
-                        <div>
-                            <h3 className="text-lg font-bold text-[var(--atreve-text-main)] mb-3">Menus Fixos</h3>
-                            <div className="flex flex-col gap-4">
-                                {fixedMenus.map(menu => (
-                                    <Card
-                                        key={menu.id}
-                                        className="overflow-hidden cursor-pointer hover:border-[var(--atreve-primary)] transition-all p-0"
-                                        onClick={() => {
-                                            if (menu.id === 'menu_atrevete') router.push('/menu-atrevete');
-                                            else if (menu.id === 'menu_croissant') router.push('/menu-croissant');
-                                            else if (menu.id === 'menu_infantil') router.push('/menu-infantil');
-                                        }}
-                                    >
-                                        <div className="relative h-48 w-full">
-                                            {getMenuImage(menu.id) && (
-                                                <Image
-                                                    src={getMenuImage(menu.id)}
-                                                    alt={menu.nome}
-                                                    fill
-                                                    className="object-cover"
-                                                />
-                                            )}
-                                        </div>
-                                        <div className="p-4 flex flex-col gap-3">
-                                            <div className="flex justify-between items-start">
-                                                <h4 className="text-lg font-bold text-[var(--atreve-text-main)]">{menu.nome}</h4>
-                                                <span className="text-[var(--atreve-primary)] font-bold">€{menu.precoBase.toFixed(2)}</span>
-                                            </div>
-                                            <p className="text-sm text-[var(--atreve-text-muted)]">{menu.descricao}</p>
-                                            <div className="flex justify-end mt-2">
-                                                <Button variant="primary" className="text-sm py-2 px-4">
-                                                    Personalizar →
-                                                </Button>
-                                            </div>
-                                        </div>
-                                    </Card>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Create Your Brunch */}
-                        <div
-                            className="glass-card p-6 bg-gradient-to-br from-[rgba(229,154,71,0.1)] to-[rgba(255,43,51,0.1)] border-[var(--atreve-primary)] cursor-pointer"
-                            onClick={() => router.push('/custom-brunch')}
-                        >
-                            <h3 className="text-xl font-bold text-[var(--atreve-primary)] mb-1">Atreve-te a criar o teu brunch!</h3>
-                            <p className="text-sm text-[var(--atreve-text-muted)] mb-3">Escolhe a base, proteínas, vegetais e muito mais.</p>
-                            <Button variant="primary" className="text-sm py-2 px-4">Começar Agora</Button>
-                        </div>
-
-                        {/* Extras */}
-                        {extras.length > 0 && (
-                            <div>
-                                <h3 className="text-lg font-bold text-[var(--atreve-text-main)] mb-3">Extras</h3>
-                                <div className="flex flex-col gap-3">
-                                    {extras.map(extra => (
-                                        <Card key={extra.id} className="flex justify-between items-center">
-                                            <div>
-                                                <h4 className="font-bold text-[var(--atreve-text-main)]">{extra.nome}</h4>
-                                                <span className="text-sm text-[var(--atreve-text-muted)]">€{extra.precoExtra.toFixed(2)}</span>
-                                            </div>
-                                            <Button
-                                                variant="secondary"
-                                                className="!p-2 !px-4 text-sm"
-                                                onClick={() => handleAddExtra(extra.id, extra.nome, extra.precoExtra)}
-                                            >
-                                                + Adicionar
-                                            </Button>
-                                        </Card>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* OTHER CATEGORIES - Normal Grid */}
-                {activeCategory !== 'cat_brunch' && (
-                    <div className="grid grid-cols-1 gap-6 pb-6">
-                        {otherDishes.map(dish => (
-                            <DishCard
-                                key={dish.id}
-                                dish={dish}
-                                onAdd={handleAddDish}
-                                onViewTable={dish.podeMostrarNaMesa ? handleViewTable : undefined}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+      <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#FF6B2C] mx-auto mb-4"></div>
+          <p className="text-white">Carregando menu...</p>
         </div>
+      </div>
     );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white pb-20">
+      <header className="sticky top-0 z-50 bg-[#0A0A0A]/95 backdrop-blur-sm border-b border-white/10">
+        <div className="p-4">
+          <button
+            onClick={() => router.back()}
+            className="flex items-center gap-2 text-[#FF6B2C] mb-4"
+          >
+            ← Voltar
+          </button>
+          <h1 className="text-2xl font-bold">Menu Digital</h1>
+          <p className="text-gray-400 text-sm">Escolha seus pratos favoritos</p>
+        </div>
+
+        <div className="overflow-x-auto px-4 pb-4 hide-scrollbar">
+          <div className="flex gap-2">
+            {categorias.map((cat) => (
+              <button
+                key={cat.id}
+                onClick={() => setCategoriaAtiva(cat.id)}
+                className={`px-4 py-2 rounded-full whitespace-nowrap transition-all ${
+                  categoriaAtiva === cat.id
+                    ? 'bg-[#FF6B2C] text-white'
+                    : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                }`}
+              >
+                {cat.nome} ({cat.total_pratos})
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main className="p-4">
+        {!categoriaAtiva ? (
+          <div className="text-center py-20">
+            <p className="text-gray-400 text-lg">
+              Selecione uma categoria para ver os pratos
+            </p>
+          </div>
+        ) : loadingPratos ? (
+          <div className="text-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#FF6B2C] mx-auto mb-4"></div>
+            <p className="text-gray-400">Carregando pratos...</p>
+          </div>
+        ) : pratos.length === 0 ? (
+          <div className="text-center py-20">
+            <p className="text-gray-400">Nenhum prato disponível nesta categoria</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {pratos.map((prato) => (
+              <div
+                key={prato.id}
+                className="bg-white/5 rounded-2xl overflow-hidden backdrop-blur-sm border border-white/10 hover:border-[#FF6B2C]/50 transition-all"
+              >
+                {prato.imagem && (
+                  <div className="aspect-video w-full bg-white/5 relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={prato.imagem}
+                      alt={prato.nome}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                <div className="p-4">
+                  <h3 className="text-lg font-bold mb-2">{prato.nome}</h3>
+                  {prato.descricao && (
+                    <p className="text-sm text-gray-400 mb-3 line-clamp-2">
+                      {prato.descricao}
+                    </p>
+                  )}
+                  <div className="flex items-center justify-between">
+                    <span className="text-xl font-bold text-[#FF6B2C]">
+                      {prato.preco.toFixed(2)}€
+                    </span>
+                    <button
+                      onClick={() => handleAdicionarAoCarrinho(prato)}
+                      className="bg-[#FF6B2C] hover:bg-[#FF5722] px-4 py-2 rounded-full text-sm font-semibold transition-colors"
+                    >
+                      Adicionar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+
+      <style jsx>{`
+        .hide-scrollbar {
+          -ms-overflow-style: none;
+          scrollbar-width: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
+    </div>
+  );
 }
