@@ -4,6 +4,8 @@ interface ItemPedido {
   prato_id: number;
   quantidade: number;
   observacoes?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  opcoes?: any[];
 }
 
 interface CriarPedidoParams {
@@ -49,10 +51,10 @@ export function usePedidos() {
     setError(null);
 
     try {
-      const url = mesa_id 
+      const url = mesa_id
         ? `/api/pedidos?mesa_id=${mesa_id}`
         : '/api/pedidos';
-      
+
       const response = await fetch(url);
       const data = await response.json();
 
@@ -77,4 +79,5 @@ export function usePedidos() {
     error,
   };
 }
+
 

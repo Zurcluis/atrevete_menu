@@ -26,13 +26,23 @@ export async function POST(request: Request) {
     let total = 0;
 
     for (const item of itens) {
-      const { prato_id, quantidade, observacoes } = item;
+      const { prato_id, quantidade, observacoes, opcoes } = item;
 
       const [prato] = await sql`
         SELECT preco_base FROM pratos WHERE id = ${prato_id}
       `;
 
-      const preco_unitario = parseFloat(prato.preco_base as string);
+      let preco_unitario = parseFloat(prato.preco_base as string);
+
+      // Calculate extras from options
+      if (opcoes && Array.isArray(opcoes)) {
+        for (const opcao of opcoes) {
+          if (opcao.priceExtra) {
+            preco_unitario += parseFloat(opcao.priceExtra);
+          }
+        }
+      }
+
       const subtotal = preco_unitario * quantidade;
       total += subtotal;
 
@@ -43,7 +53,8 @@ export async function POST(request: Request) {
           quantidade, 
           preco_unitario, 
           subtotal, 
-          observacoes
+          observacoes,
+          opcoes
         )
         VALUES (
           ${pedido.id}, 
@@ -51,7 +62,8 @@ export async function POST(request: Request) {
           ${quantidade}, 
           ${preco_unitario}, 
           ${subtotal}, 
-          ${observacoes || null}
+          ${observacoes || null},
+          ${opcoes ? JSON.stringify(opcoes) : null}
         )
       `;
     }
@@ -127,4 +139,5 @@ export async function GET(request: Request) {
     );
   }
 }
+
 

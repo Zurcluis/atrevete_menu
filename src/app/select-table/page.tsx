@@ -15,10 +15,12 @@ export default function SelectTablePage() {
         // If code is just a number, use it.
         const cleanCode = code.replace(/[^0-9]/g, '');
         const tableId = `mesa_${cleanCode}`;
-        
+
         // We pass 1 as default seat since it's no longer selected
         setTable(tableId, `MESA ${cleanCode}`, 1);
-        router.push('/menu');
+
+        // Navigate to language selection (correct flow: table -> language -> categories)
+        router.push('/idioma');
     };
 
     return (
@@ -39,10 +41,10 @@ export default function SelectTablePage() {
                             className="w-full h-auto"
                         />
                     </div>
-                    
+
                     {/* Floor Plan */}
                     <div className="w-full relative bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] rounded-xl p-2 overflow-hidden">
-                         <Image
+                        <Image
                             src="/menus/planta-numerada.png"
                             alt="Planta do Restaurante"
                             width={800}

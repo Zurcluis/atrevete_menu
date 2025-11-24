@@ -13,7 +13,7 @@ export default function PaymentPage() {
   const [pedidoId, setPedidoId] = useState<number | null>(null);
 
   const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const mesaId = typeof window !== 'undefined' 
+  const mesaId = typeof window !== 'undefined'
     ? parseInt(localStorage.getItem('mesa_id') || '1')
     : 1;
 
@@ -27,7 +27,8 @@ export default function PaymentPage() {
       const itens = items.map((item) => ({
         prato_id: parseInt(item.id),
         quantidade: item.quantity,
-        observacoes: item.name,
+        observacoes: '', // Removed item.name as observation, it's redundant
+        opcoes: item.selectedOptions
       }));
 
       const resultado = await criarPedido({
@@ -37,7 +38,7 @@ export default function PaymentPage() {
 
       setPedidoId(resultado.pedido_id);
       setPedidoCriado(true);
-      
+
       setTimeout(() => {
         clearCart();
         router.push('/');

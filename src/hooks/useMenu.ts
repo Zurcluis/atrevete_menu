@@ -15,6 +15,7 @@ interface Prato {
   imagem: string | null;
   permitir_personalizar: boolean;
   pode_mostrar_na_mesa: boolean;
+  configuracao?: unknown; // JSONB field for complex menu items
 }
 
 export function useMenu() {
@@ -27,7 +28,7 @@ export function useMenu() {
       try {
         const response = await fetch('/api/menu');
         const data = await response.json();
-        
+
         if (data.success) {
           setCategorias(data.data);
         } else {
@@ -63,7 +64,7 @@ export function usePratos(categoriaId: number | null) {
       try {
         const response = await fetch(`/api/menu/${categoriaId}`);
         const data = await response.json();
-        
+
         if (data.success) {
           setPratos(data.data);
         } else {
@@ -82,4 +83,5 @@ export function usePratos(categoriaId: number | null) {
 
   return { pratos, loading, error };
 }
+
 

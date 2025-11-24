@@ -9,7 +9,7 @@ export async function GET(
 ) {
   try {
     const { categoriaId } = await params;
-    
+
     const pratos = await sql`
       SELECT 
         id,
@@ -18,16 +18,22 @@ export async function GET(
         preco_base as preco,
         imagem_card_url as imagem,
         permitir_personalizar,
-        pode_mostrar_na_mesa
+        pode_mostrar_na_mesa,
+        configuracao
       FROM pratos
       WHERE categoria_id = ${parseInt(categoriaId)}
       ORDER BY nome
     `;
 
+    const data = pratos.map(prato => ({
+      ...prato,
+      preco: Number(prato.preco)
+    }));
+
     return NextResponse.json({
       success: true,
-      data: pratos,
-      total: pratos.length
+      data: data,
+      total: data.length
     });
   } catch (error) {
     console.error('Erro ao buscar pratos:', error);
@@ -37,4 +43,5 @@ export async function GET(
     );
   }
 }
+
 
