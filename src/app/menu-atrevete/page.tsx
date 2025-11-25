@@ -3,10 +3,12 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useStore } from '@/store/store';
+import { useCartStore } from '@/store/cart-store';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { MenuPreview } from '@/components/MenuPreview';
 import clsx from 'clsx';
+import { Ingredient } from '@/types';
 
 type OpcaoPrincipal = 'A' | 'B' | 'C' | 'D';
 
@@ -19,7 +21,7 @@ const OPCOES_PRINCIPAIS = [
     {
         id: 'B' as const,
         label: 'Opção B',
-        items: ['Torrada a três sabores', 'Panquecas', 'Pão à escolha']
+        items: ['Torrada a três sabores', 'Pão à escolha']
     },
     {
         id: 'C' as const,
@@ -56,7 +58,8 @@ function MenuAtreveteContent() {
     const searchParams = useSearchParams();
     const editId = searchParams.get('editId');
 
-    const { ingredients, addToOrder, updateOrderItem, selectedTableId, getCurrentOrder } = useStore();
+    const { ingredients } = useStore();
+    const { addItem, updateItem, items } = useCartStore();
 
     const [currentStep, setCurrentStep] = useState(1);
     const [opcaoPrincipal, setOpcaoPrincipal] = useState<OpcaoPrincipal | null>(null);
@@ -64,22 +67,15 @@ function MenuAtreveteContent() {
     const [topping, setTopping] = useState<string | null>(null);
     const [fruta, setFruta] = useState<string | null>(null);
     const [bebidaQuente, setBebidaQuente] = useState<string | null>(null);
-    
+    const [notas, setNotas] = useState('');
+
     // State to track if user clicked the Sumo card
     const [showSumoDetails, setShowSumoDetails] = useState(false);
-
-    // Redirect if no table selected
-    useEffect(() => {
-        if (!selectedTableId) {
-            router.push('/select-table');
-        }
-    }, [selectedTableId, router]);
 
     // Load existing data if editing
     useEffect(() => {
         if (editId) {
-            const order = getCurrentOrder();
-            const item = order?.itens.find(i => i.id === editId);
+            const item = items.find(i => i.cartItemId === editId);
 
             if (item && item.menuConfig) {
                 if (item.menuConfig.opcaoPrincipal) setOpcaoPrincipal(item.menuConfig.opcaoPrincipal as OpcaoPrincipal);
@@ -87,14 +83,15 @@ function MenuAtreveteContent() {
                 if (item.menuConfig.topping) setTopping(item.menuConfig.topping);
                 if (item.menuConfig.fruta) setFruta(item.menuConfig.fruta);
                 if (item.menuConfig.bebidaQuente) setBebidaQuente(item.menuConfig.bebidaQuente);
+                if (item.notes) setNotas(item.notes);
             }
         }
-    }, [editId, getCurrentOrder]);
+    }, [editId, items]);
 
-    const toppings = ingredients.filter(i => i.tipo === 'topping' && i.id.startsWith('topping_'));
-    const frutas = ingredients.filter(i => i.id.startsWith('fruta_'));
+    const toppings = ingredients.filter((i: Ingredient) => i.tipo === 'topping' && i.id.startsWith('topping_'));
+    const frutas = ingredients.filter((i: Ingredient) => i.id.startsWith('fruta_'));
 
-    const getTotalSteps = () => 6;
+    const getTotalSteps = () => 8;
 
     const handleNext = () => {
         if (currentStep < getTotalSteps()) {
@@ -120,16 +117,11 @@ function MenuAtreveteContent() {
             setFruta(null);
             setBebidaQuente(null);
             setShowSumoDetails(false);
+            setNotas('');
         }
     };
 
     const handleFinish = () => {
-        if (!selectedTableId) {
-            alert('Erro: Nenhuma mesa selecionada. Por favor volte ao início.');
-            router.push('/select-table');
-            return;
-        }
-
         if (!opcaoPrincipal || !tipoPao || !topping || !fruta || !bebidaQuente) {
             alert('Por favor complete todas as escolhas antes de finalizar.');
             return;
@@ -137,17 +129,18 @@ function MenuAtreveteContent() {
 
         const opcaoEscolhida = OPCOES_PRINCIPAIS.find(o => o.id === opcaoPrincipal);
         const paoNome = PAES.find(p => p.id === tipoPao)?.nome || '';
-        const toppingNome = toppings.find(t => t.id === topping)?.nome || '';
-        const frutaNome = frutas.find(f => f.id === fruta)?.nome || '';
+        const toppingNome = toppings.find((t: Ingredient) => t.id === topping)?.nome || '';
+        const frutaNome = frutas.find((f: Ingredient) => f.id === fruta)?.nome || '';
         const bebidaNome = BEBIDAS_QUENTES.find(b => b.id === bebidaQuente)?.nome || '';
 
-        const descricaoDetalhada = [
-            '1) Sumo de laranja natural',
-            `2) ${opcaoEscolhida?.label} (${paoNome})`,
-            `3) Panquecas com ${toppingNome} e ${frutaNome}`,
-            '4) Iogurte com muesli, mel e bagas de goji',
-            `5) ${bebidaNome}`
-        ].join(' • ');
+        // Construct SelectedOptions for Cart Display
+        const selectedOptions = [
+            { stepId: 'step_sumo', stepTitle: 'Sumo', choiceId: 'sumo_laranja', choiceName: 'Sumo de laranja natural', priceExtra: 0 },
+            { stepId: 'step_principal', stepTitle: 'Opção Principal', choiceId: opcaoPrincipal, choiceName: `${opcaoEscolhida?.label} (${paoNome})`, priceExtra: 0 },
+            { stepId: 'step_panqueca', stepTitle: 'Panquecas', choiceId: 'panqueca_custom', choiceName: `Panquecas com ${toppingNome} e ${frutaNome}`, priceExtra: 0 },
+            { stepId: 'step_iogurte', stepTitle: 'Iogurte', choiceId: 'iogurte_muesli', choiceName: 'Iogurte com muesli, mel e bagas de goji', priceExtra: 0 },
+            { stepId: 'step_bebida', stepTitle: 'Bebida Quente', choiceId: bebidaQuente, choiceName: bebidaNome, priceExtra: 0 }
+        ];
 
         const menuConfig = {
             opcaoPrincipal,
@@ -157,21 +150,21 @@ function MenuAtreveteContent() {
             bebidaQuente
         };
 
+        const cartItemData = {
+            id: 'menu_atrevete',
+            name: 'Menu Atreve-te a Escolher',
+            price: 11.0,
+            quantity: 1,
+            image: '/menus/atrevete_a_escolher/completo.jpg',
+            selectedOptions,
+            notes: notas,
+            menuConfig
+        };
+
         if (editId) {
-            updateOrderItem(selectedTableId, editId, {
-                notas: descricaoDetalhada,
-                menuConfig
-            });
+            updateItem(editId, cartItemData);
         } else {
-            addToOrder(selectedTableId, {
-                nomePrato: 'Menu Atreve-te a Escolher',
-                quantidade: 1,
-                precoUnitario: 11.0,
-                isPersonalizado: true,
-                notas: descricaoDetalhada,
-                pratoId: 'menu_atrevete',
-                menuConfig
-            });
+            addItem(cartItemData);
         }
 
         router.push('/cart');
@@ -179,22 +172,60 @@ function MenuAtreveteContent() {
 
     const canProceed = () => {
         if (currentStep === 1) return true;
-        if (currentStep === 2) return opcaoPrincipal !== null && tipoPao !== null;
-        if (currentStep === 3) return topping !== null && fruta !== null;
-        if (currentStep === 4) return true;
-        if (currentStep === 5) return bebidaQuente !== null;
+        if (currentStep === 2) return opcaoPrincipal !== null;
+        if (currentStep === 3) return tipoPao !== null;
+        if (currentStep === 4) return topping !== null;
+        if (currentStep === 5) return fruta !== null;
         if (currentStep === 6) return true;
+        if (currentStep === 7) return bebidaQuente !== null;
+        if (currentStep === 8) return true;
         return false;
     };
 
     const getPreviewImage = () => {
+        // Step 1: Sumo
         if (currentStep === 1) {
-            return showSumoDetails ? '/menus/atrevete_a_escolher/sumo.png' : '/menus/atrevete_a_escolher/inicio.png';
+            return showSumoDetails ? '/menus/atrevete_a_escolher/sumo.jpg' : '/menus/atrevete_a_escolher/sumo.jpg';
         }
-        if (currentStep === 2) return '/menus/atrevete_a_escolher/sumo_de_laranja.png';
-        if (currentStep === 3) return '/menus/atrevete_a_escolher/panqueca.png';
-        if (currentStep === 4) return '/menus/atrevete_a_escolher/iogurte.png';
-        if (currentStep >= 5) return '/menus/atrevete_a_escolher/iogurte.png';
+
+        // Step 2: Opção (No Image)
+        if (currentStep === 2) {
+            return '';
+        }
+
+        // Step 3: Pão
+        if (currentStep === 3) {
+            if (tipoPao) return '/menus/atrevete_a_escolher/pao.jpg';
+            return '';
+        }
+
+        // Step 4: Topping
+        if (currentStep === 4) {
+            if (topping) return '/menus/atrevete_a_escolher/panqueca.png';
+            return '';
+        }
+
+        // Step 5: Fruta
+        if (currentStep === 5) {
+            if (fruta) return '/menus/atrevete_a_escolher/fruta.jpg';
+            return '';
+        }
+
+        // Step 6: Iogurte
+        if (currentStep === 6) {
+            return '/menus/atrevete_a_escolher/iogurte.png';
+        }
+
+        // Step 7: Bebida Quente
+        if (currentStep === 7) {
+            return '/menus/atrevete_a_escolher/completo.jpg';
+        }
+
+        // Step 8: Resumo
+        if (currentStep === 8) {
+            return '/menus/atrevete_a_escolher/completo.jpg';
+        }
+
         return '/menus/atrevete_a_escolher/inicio.png';
     };
 
@@ -209,12 +240,12 @@ function MenuAtreveteContent() {
                     <div className="flex items-center gap-3">
                         <button onClick={handleBack} className="text-[var(--atreve-text-muted)] text-sm hover:text-white transition-colors">← Voltar</button>
                     </div>
-                    
+
                     <h1 className="text-lg font-bold text-gradient text-center">
                         {editId ? 'Editar Menu' : 'Menu Atreve-te'}
                     </h1>
-                    
-                    <button 
+
+                    <button
                         onClick={handleRestart}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] text-xs text-[var(--atreve-text-muted)] hover:text-white hover:border-[var(--atreve-primary)] transition-all"
                     >
@@ -251,7 +282,7 @@ function MenuAtreveteContent() {
                 {currentStep === 1 && (
                     <div className="flex flex-col gap-6">
                         <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">1) Sumo de laranja natural</h2>
-                        <Card 
+                        <Card
                             className={clsx("p-6 cursor-pointer transition-all", showSumoDetails ? "border-[var(--atreve-primary)] bg-[rgba(229,154,71,0.1)]" : "")}
                             onClick={() => setShowSumoDetails(true)}
                         >
@@ -267,107 +298,107 @@ function MenuAtreveteContent() {
                     </div>
                 )}
 
-                {/* Step 2: Opção A/B/C/D + Tipo de Pão */}
+                {/* Step 2: Opção A/B/C/D */}
                 {currentStep === 2 && (
                     <div className="flex flex-col gap-6">
-                        <div>
-                            <h2 className="text-2xl font-bold text-[var(--atreve-text-main)] mb-4">2) Escolhe 1 opção</h2>
-                            <div className="flex flex-col gap-3 mb-6">
-                                {OPCOES_PRINCIPAIS.map((opt) => (
-                                    <button
-                                        key={opt.id}
-                                        onClick={() => setOpcaoPrincipal(opt.id)}
-                                        className={clsx(
-                                            'p-4 rounded-xl border text-left transition-all',
-                                            opcaoPrincipal === opt.id
-                                                ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)] text-[var(--atreve-text-main)]'
-                                                : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)] text-[var(--atreve-text-muted)]'
-                                        )}
-                                    >
-                                        <div className="font-bold mb-2">{opt.label}</div>
-                                        <div className="text-sm space-y-1">
-                                            {opt.items.map((item, idx) => (
-                                                <div key={idx}>• {item}</div>
-                                            ))}
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="text-lg font-bold text-[var(--atreve-text-main)] mb-3">Escolhe o tipo de pão</h3>
-                            <div className="grid grid-cols-2 gap-3">
-                                {PAES.map((pao) => (
-                                    <button
-                                        key={pao.id}
-                                        onClick={() => setTipoPao(pao.id)}
-                                        className={clsx(
-                                            'p-3 rounded-xl border text-sm transition-all',
-                                            tipoPao === pao.id
-                                                ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
-                                                : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
-                                        )}
-                                    >
-                                        {pao.nome}
-                                    </button>
-                                ))}
-                            </div>
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)] mb-4">2) Escolhe 1 opção</h2>
+                        <div className="flex flex-col gap-3 mb-6">
+                            {OPCOES_PRINCIPAIS.map((opt) => (
+                                <button
+                                    key={opt.id}
+                                    onClick={() => setOpcaoPrincipal(opt.id)}
+                                    className={clsx(
+                                        'p-4 rounded-xl border text-left transition-all',
+                                        opcaoPrincipal === opt.id
+                                            ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)] text-[var(--atreve-text-main)]'
+                                            : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)] text-[var(--atreve-text-muted)]'
+                                    )}
+                                >
+                                    <div className="font-bold mb-2">{opt.label}</div>
+                                    <div className="text-sm space-y-1 text-[var(--atreve-text-muted)]">
+                                        {opt.items.map((item, idx) => (
+                                            <div key={idx}>• {item}</div>
+                                        ))}
+                                    </div>
+                                </button>
+                            ))}
                         </div>
                     </div>
                 )}
 
-                {/* Step 3: Panquecas - Topping + Fruta (SEMPRE obrigatório) */}
+                {/* Step 3: Pão */}
                 {currentStep === 3 && (
                     <div className="flex flex-col gap-6">
-                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">3) Panquecas - escolher topping e fruta</h2>
-
-                        <div>
-                            <h3 className="text-lg font-bold text-[var(--atreve-text-main)] mb-3">Escolhe 1 topping</h3>
-                            <div className="grid grid-cols-2 gap-3">
-                                {toppings.map((top) => (
-                                    <button
-                                        key={top.id}
-                                        onClick={() => setTopping(top.id)}
-                                        className={clsx(
-                                            'p-3 rounded-xl border text-sm transition-all',
-                                            topping === top.id
-                                                ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
-                                                : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
-                                        )}
-                                    >
-                                        {top.nome}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div>
-                            <h3 className="text-lg font-bold text-[var(--atreve-text-main)] mb-3">Escolhe 1 fruta</h3>
-                            <div className="grid grid-cols-2 gap-3">
-                                {frutas.map((fr) => (
-                                    <button
-                                        key={fr.id}
-                                        onClick={() => setFruta(fr.id)}
-                                        className={clsx(
-                                            'p-3 rounded-xl border text-sm transition-all',
-                                            fruta === fr.id
-                                                ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
-                                                : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
-                                        )}
-                                    >
-                                        {fr.nome}
-                                    </button>
-                                ))}
-                            </div>
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)] mb-4">3) Escolhe o tipo de pão</h2>
+                        <div className="grid grid-cols-2 gap-3">
+                            {PAES.map((pao) => (
+                                <button
+                                    key={pao.id}
+                                    onClick={() => setTipoPao(pao.id)}
+                                    className={clsx(
+                                        'p-3 rounded-xl border text-sm transition-all',
+                                        tipoPao === pao.id
+                                            ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
+                                            : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
+                                    )}
+                                >
+                                    {pao.nome}
+                                </button>
+                            ))}
                         </div>
                     </div>
                 )}
 
-                {/* Step 4: Iogurte (fixo) */}
+                {/* Step 4: Panquecas - Topping */}
                 {currentStep === 4 && (
                     <div className="flex flex-col gap-6">
-                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">4) Iogurte com muesli</h2>
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">4) Panquecas - Escolhe 1 topping</h2>
+                        <div className="grid grid-cols-2 gap-3">
+                            {toppings.map((top: Ingredient) => (
+                                <button
+                                    key={top.id}
+                                    onClick={() => setTopping(top.id)}
+                                    className={clsx(
+                                        'p-3 rounded-xl border text-sm transition-all',
+                                        topping === top.id
+                                            ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
+                                            : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
+                                    )}
+                                >
+                                    {top.nome}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Step 5: Panquecas - Fruta */}
+                {currentStep === 5 && (
+                    <div className="flex flex-col gap-6">
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">5) Panquecas - Escolhe 1 fruta</h2>
+                        <div className="grid grid-cols-2 gap-3">
+                            {frutas.map((fr: Ingredient) => (
+                                <button
+                                    key={fr.id}
+                                    onClick={() => setFruta(fr.id)}
+                                    className={clsx(
+                                        'p-3 rounded-xl border text-sm transition-all',
+                                        fruta === fr.id
+                                            ? 'bg-[rgba(229,154,71,0.2)] border-[var(--atreve-primary)]'
+                                            : 'bg-[rgba(255,255,255,0.05)] border-[var(--glass-border)]'
+                                    )}
+                                >
+                                    {fr.nome}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                {/* Step 6: Iogurte */}
+                {currentStep === 6 && (
+                    <div className="flex flex-col gap-6">
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">6) Iogurte com muesli</h2>
                         <Card className="p-6">
                             <div className="flex items-center gap-3">
                                 <span className="text-4xl">🥣</span>
@@ -380,11 +411,10 @@ function MenuAtreveteContent() {
                     </div>
                 )}
 
-                {/* Step 5: Bebida Quente */}
-                {currentStep === 5 && (
+                {/* Step 7: Bebida Quente */}
+                {currentStep === 7 && (
                     <div className="flex flex-col gap-6">
-                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">5) Bebida quente</h2>
-
+                        <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">7) Bebida quente</h2>
                         <div className="grid grid-cols-2 gap-3">
                             {BEBIDAS_QUENTES.map((beb) => (
                                 <button
@@ -404,8 +434,8 @@ function MenuAtreveteContent() {
                     </div>
                 )}
 
-                {/* Step 6: Resumo */}
-                {currentStep === 6 && (
+                {/* Step 8: Resumo */}
+                {currentStep === 8 && (
                     <div className="flex flex-col gap-6">
                         <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">Resumo do Menu</h2>
 
@@ -421,7 +451,7 @@ function MenuAtreveteContent() {
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <span className="text-[var(--atreve-primary)]">✓</span>
-                                    <span>Panquecas com {toppings.find(t => t.id === topping)?.nome} e {frutas.find(f => f.id === fruta)?.nome}</span>
+                                    <span>Panquecas com {toppings.find((t: Ingredient) => t.id === topping)?.nome} e {frutas.find((f: Ingredient) => f.id === fruta)?.nome}</span>
                                 </div>
                                 <div className="flex items-start gap-2">
                                     <span className="text-[var(--atreve-primary)]">✓</span>
@@ -438,6 +468,19 @@ function MenuAtreveteContent() {
                                 <span className="text-[var(--atreve-primary)] font-bold text-2xl">€11.00</span>
                             </div>
                         </Card>
+
+                        {/* Notes Field */}
+                        <div>
+                            <label className="block text-sm font-medium text-[var(--atreve-text-muted)] mb-2">
+                                Notas ou pedidos especiais
+                            </label>
+                            <textarea
+                                value={notas}
+                                onChange={(e) => setNotas(e.target.value)}
+                                placeholder="Ex: Sem gelo, molho à parte..."
+                                className="w-full p-3 rounded-xl bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] text-[var(--atreve-text-main)] placeholder-gray-500 focus:border-[var(--atreve-primary)] focus:outline-none transition-all resize-none h-24"
+                            />
+                        </div>
                     </div>
                 )}
             </div>

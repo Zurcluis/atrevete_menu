@@ -62,8 +62,11 @@ async function seed() {
                 {
                     id: 'step_sumo',
                     title: 'Sumo Natural',
-                    type: 'info',
-                    description: 'Sumo de laranja natural incluído'
+                    type: 'single',
+                    required: true,
+                    options: [
+                        { id: 'sumo_laranja', name: 'Sumo de Laranja Natural', description: 'Incluído no menu' }
+                    ]
                 },
                 {
                     id: 'step_principal',
@@ -78,8 +81,8 @@ async function seed() {
                         },
                         {
                             id: 'opt_b',
-                            name: 'Opção B: Torrada 3 Sabores + Panquecas',
-                            description: 'Torrada com 3 toppings + Panquecas'
+                            name: 'Opção B: Torrada 3 Sabores',
+                            description: 'Torrada com 3 toppings'
                         },
                         {
                             id: 'opt_c',
@@ -112,7 +115,6 @@ async function seed() {
                     title: 'Topping da Panqueca',
                     type: 'single',
                     required: true,
-                    condition: { stepId: 'step_principal', values: ['opt_b'] },
                     options: [
                         { id: 'top_mel', name: 'Mel' },
                         { id: 'top_nutella', name: 'Nutella' },
@@ -129,7 +131,6 @@ async function seed() {
                     title: 'Fruta da Panqueca',
                     type: 'single',
                     required: true,
-                    condition: { stepId: 'step_principal', values: ['opt_b'] },
                     options: [
                         { id: 'fruta_abacaxi', name: 'Abacaxi' },
                         { id: 'fruta_kiwi', name: 'Kiwi' },
@@ -141,8 +142,11 @@ async function seed() {
                 {
                     id: 'step_iogurte',
                     title: 'Iogurte',
-                    type: 'info',
-                    description: 'Iogurte com muesli, mel e bagas de goji incluído'
+                    type: 'single',
+                    required: true,
+                    options: [
+                        { id: 'iogurte_muesli', name: 'Iogurte com Muesli', description: 'Com mel e bagas de goji' }
+                    ]
                 },
                 {
                     id: 'step_bebida',
@@ -161,7 +165,7 @@ async function seed() {
                 }
             ]
         })},
-        '/menus/brunch_atrevete.jpg'
+        '/menus/atrevete_a_escolher/completo.jpg'
       )
     `;
 
@@ -195,7 +199,7 @@ async function seed() {
                 }
             ]
         })},
-        '/menus/croissant.jpg'
+        '/menus/menu_croissant.png'
       )
     `;
 
@@ -245,7 +249,7 @@ async function seed() {
                 }
             ]
         })},
-        '/menus/kids_brunch.jpg'
+        '/menus/atrevete_a_escolher/inicio.png'
       )
     `;
 
@@ -259,6 +263,93 @@ async function seed() {
       ('Bife do Vazio (250g)', 'Grelhado no ponto.', 20.00, ${carnesId}, NULL),
       ('Bife de Alcatra (250g)', 'Suculento e saboroso.', 15.00, ${carnesId}, NULL)
     `;
+
+        // --- ENTRADAS ---
+        const entradasId = catMap.get('Entradas');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Pão de Alho', 'Pão torrado com manteiga de alho e ervas.', 3.50, ${entradasId}, NULL),
+        ('Tábua de Queijos', 'Seleção de queijos nacionais.', 12.00, ${entradasId}, NULL),
+        ('Azeitonas Marinadas', 'Azeitonas com ervas e azeite.', 2.00, ${entradasId}, NULL)
+        `;
+
+        // --- FRANCESINHAS ---
+        const francesinhasId = catMap.get('Francesinhas');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Francesinha Especial', 'Com ovo e batata frita.', 14.00, ${francesinhasId}, NULL),
+        ('Francesinha Normal', 'Sem batata.', 12.00, ${francesinhasId}, NULL)
+        `;
+
+        // --- CACHORROS ---
+        const cachorrosId = catMap.get('Cachorros');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Cachorro Especial', 'Com molho especial e batata palha.', 8.50, ${cachorrosId}, NULL),
+        ('Cachorro Simples', 'Salsicha, queijo e molho.', 6.00, ${cachorrosId}, NULL)
+        `;
+
+        // --- SANDES NO PÃO ---
+        const sandesId = catMap.get('Sandes no Pão');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Sandes de Presunto', 'Presunto serrano em pão rústico.', 5.50, ${sandesId}, NULL),
+        ('Sandes de Queijo', 'Queijo da serra.', 4.50, ${sandesId}, NULL),
+        ('Tosta Mista', 'Clássica tosta de queijo e fiambre.', 4.00, ${sandesId}, NULL)
+        `;
+
+        // --- PRATOS ---
+        const pratosId = catMap.get('Pratos');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Bitoque', 'Bife com ovo, arroz e batata frita.', 12.50, ${pratosId}, NULL),
+        ('Alheira de Mirandela', 'Com ovo estrelado e grelos.', 11.00, ${pratosId}, NULL)
+        `;
+
+        // --- SALADAS ---
+        const saladasId = catMap.get('Saladas');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Salada César', 'Frango, croutons, parmesão e molho César.', 9.50, ${saladasId}, NULL),
+        ('Salada de Atum', 'Atum, feijão frade e ovo cozido.', 8.50, ${saladasId}, NULL)
+        `;
+
+        // --- SOBREMESAS ---
+        const sobremesasId = catMap.get('Sobremesas');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Cheesecake de Frutos Vermelhos', 'Caseiro e delicioso.', 4.50, ${sobremesasId}, NULL),
+        ('Mousse de Chocolate', 'Receita da avó.', 3.50, ${sobremesasId}, NULL),
+        ('Petit Gâteau', 'Com bola de gelado.', 5.50, ${sobremesasId}, NULL)
+        `;
+
+        // --- EXTRAS ---
+        const extrasId = catMap.get('Extras');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Dose de Batata Frita', 'Batatas caseiras.', 3.00, ${extrasId}, NULL),
+        ('Ovo Estrelado', 'Ovo extra.', 1.00, ${extrasId}, NULL),
+        ('Arroz', 'Dose de arroz branco.', 2.50, ${extrasId}, NULL)
+        `;
+
+        // --- BEBIDAS ---
+        const bebidasId = catMap.get('Bebidas');
+        await sql`
+        INSERT INTO pratos (nome, descricao, preco_base, categoria_id, configuracao)
+        VALUES
+        ('Coca-Cola', 'Lata 33cl.', 2.00, ${bebidasId}, NULL),
+        ('Água 50cl', 'Garrafa.', 1.50, ${bebidasId}, NULL),
+        ('Vinho Verde (Copo)', 'Da casa.', 3.50, ${bebidasId}, NULL),
+        ('Sangria Tinta (Jarro)', '1L de sangria fresca.', 14.00, ${bebidasId}, NULL)
+        `;
 
         // --- HAMBÚRGUERES ---
         const burguerId = catMap.get('Hambúrgueres');

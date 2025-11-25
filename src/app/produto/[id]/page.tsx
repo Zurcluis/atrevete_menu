@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
 
 interface Option {
@@ -40,13 +40,17 @@ interface Product {
 export default function ProductPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
     const router = useRouter();
-    const addItem = useCartStore((state) => state.addItem);
+    const searchParams = useSearchParams();
+    const editId = searchParams.get('editId');
+
+    const { addItem, updateItem, items } = useCartStore();
 
     const [product, setProduct] = useState<Product | null>(null);
     const [loading, setLoading] = useState(true);
     const [currentStepIndex, setCurrentStepIndex] = useState(0);
     const [selections, setSelections] = useState<Record<string, string[]>>({});
     const [totalPrice, setTotalPrice] = useState(0);
+    const [notes, setNotes] = useState('');
 
     useEffect(() => {
         async function fetchProduct() {
@@ -65,6 +69,35 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         }
         fetchProduct();
     }, [id]);
+
+    // Load existing data if editing
+    useEffect(() => {
+        if (editId && items.length > 0) {
+            const item = items.find(i => i.cartItemId === editId);
+            if (item && item.selectedOptions) {
+                // Reconstruct selections from selectedOptions
+                const newSelections: Record<string, string[]> = {};
+                item.selectedOptions.forEach(opt => {
+                    if (!newSelections[opt.stepId]) {
+                        newSelections[opt.stepId] = [];
+                    }
+                    newSelections[opt.stepId].push(opt.choiceId);
+                });
+                setSelections(newSelections);
+
+                // Load notes if present (either in notes field or as a special option)
+                if (item.notes) {
+                    setNotes(item.notes);
+                } else {
+                    // Check for note in selectedOptions (legacy way if any)
+                    const noteOption = item.selectedOptions.find(o => o.stepId === 'notes');
+                    if (noteOption) {
+                        setNotes(noteOption.choiceName);
+                    }
+                }
+            }
+        }
+    }, [editId, items]);
 
     // Filter steps based on conditions
     const visibleSteps = product?.configuracao?.steps.filter((step) => {
@@ -155,18 +188,84 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             });
         });
 
-        addItem({
+        const cartItemData = {
             id: product.id.toString(),
             name: product.nome,
             price: totalPrice,
             quantity: 1,
             image: product.imagem || '/menus/placeholder.png',
-            selectedOptions
-        });
+            selectedOptions,
+            notes: notes
+        };
+
+        if (editId) {
+            updateItem(editId, cartItemData);
+        } else {
+            addItem(cartItemData);
+        }
 
         // Redirect to cart to review order
         router.push('/cart');
     };
+
+    // --- VISUAL ASSEMBLY LOGIC ---
+    const getPreviewImage = () => {
+        if (!product || !product.nome.toLowerCase().includes('atreve-te')) return null;
+        if (!currentStep) return '/menus/atrevete_a_escolher/inicio.png';
+
+        const stepId = currentStep.id;
+
+        // Helper to check if current step has a selection
+        const hasSelection = (sId: string) => {
+            return selections[sId] && selections[sId].length > 0;
+        };
+
+        // Step 1: Sumo
+        // If current is Sumo, show Sumo image ONLY if selected, else show start image
+        if (stepId === 'step_sumo') {
+            return hasSelection('step_sumo') ? '/menus/atrevete_a_escolher/sumo.jpg' : '/menus/atrevete_a_escolher/inicio.png';
+        }
+
+        // Step 2: Prato Principal (Opção A/B/C/D)
+        // If current is Principal, show Sumo image (previous state)
+        if (stepId === 'step_principal') {
+            return '/menus/atrevete_a_escolher/sumo.jpg';
+        }
+
+        // Step 3: Pão
+        // If current is Pão, show Pão image if selected, else show Sumo image (previous state)
+        if (stepId === 'step_pao') {
+            return hasSelection('step_pao') ? '/menus/atrevete_a_escolher/pao.jpg' : '/menus/atrevete_a_escolher/sumo.jpg';
+        }
+
+        // Step 4: Panquecas (Topping)
+        // If current is Topping, show Topping image if selected, else show Pão image (previous state)
+        if (stepId === 'step_panqueca_topping') {
+            return hasSelection('step_panqueca_topping') ? '/menus/atrevete_a_escolher/panqueca.png' : '/menus/atrevete_a_escolher/pao.jpg';
+        }
+
+        // Step 5: Panquecas (Fruta)
+        // If current is Fruta, show Fruta image if selected, else show Topping image (previous state)
+        if (stepId === 'step_panqueca_fruta') {
+            return hasSelection('step_panqueca_fruta') ? '/menus/atrevete_a_escolher/fruta.jpg' : '/menus/atrevete_a_escolher/panqueca.png';
+        }
+
+        // Step 6: Iogurte
+        // If current is Iogurte, show Iogurte image if selected, else show Fruta image (previous state)
+        if (stepId === 'step_iogurte') {
+            return hasSelection('step_iogurte') ? '/menus/atrevete_a_escolher/iogurte.png' : '/menus/atrevete_a_escolher/fruta.jpg';
+        }
+
+        // Step 7: Bebida Quente (Final)
+        // If current is Bebida, show Complete image if selected, else show Iogurte image (previous state)
+        if (stepId === 'step_bebida') {
+            return hasSelection('step_bebida') ? '/menus/atrevete_a_escolher/completo.jpg' : '/menus/atrevete_a_escolher/iogurte.png';
+        }
+
+        return '/menus/atrevete_a_escolher/inicio.png';
+    };
+
+    const previewImage = getPreviewImage();
 
     if (loading) {
         return (
@@ -215,6 +314,14 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         return true;
     };
 
+    const isLastStep = currentStepIndex === visibleSteps.length - 1;
+
+    const handleRestart = () => {
+        if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
+            router.push('/select-table');
+        }
+    };
+
     return (
         <div className="min-h-screen bg-black text-white pb-24 flex flex-col">
             {/* Header */}
@@ -223,7 +330,15 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                     <button onClick={handleBack} className="text-white/60 hover:text-white">
                         ← Voltar
                     </button>
-                    <span className="font-medium text-white/40">
+                    <button
+                        onClick={handleRestart}
+                        className="text-xs text-white/40 hover:text-white border border-white/10 rounded-full px-3 py-1"
+                    >
+                        Recomeçar
+                    </button>
+                </div>
+                <div className="flex items-center justify-between mb-2">
+                    <span className="font-medium text-white/40 text-sm">
                         Passo {currentStepIndex + 1} de {visibleSteps.length}
                     </span>
                 </div>
@@ -239,28 +354,13 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             <main className="flex-1 p-6 max-w-2xl mx-auto w-full">
                 <div className="space-y-6 animate-fadeIn">
                     {/* Visual Assembly Image */}
-                    {product.nome.toLowerCase().includes('brunch') && currentStepIndex >= 0 && (
-                        <div className="relative aspect-video bg-white/5 rounded-2xl overflow-hidden border border-white/10">
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                {currentStepIndex === 0 && (
-                                    <div className="text-center p-6">
-                                        <div className="text-6xl mb-4">🥤</div>
-                                        <p className="text-white/60">Sumo de Laranja Natural</p>
-                                    </div>
-                                )}
-                                {currentStepIndex === 1 && (
-                                    <div className="text-center p-6">
-                                        <div className="text-6xl mb-4">🥤 + 🥞</div>
-                                        <p className="text-white/60">Sumo + Opção Principal</p>
-                                    </div>
-                                )}
-                                {currentStepIndex >= 2 && (
-                                    <div className="text-center p-6">
-                                        <div className="text-6xl mb-4">🥤 + 🥞 + ☕</div>
-                                        <p className="text-white/60">Menu Completo!</p>
-                                    </div>
-                                )}
-                            </div>
+                    {product.nome.toLowerCase().includes('atreve-te') && previewImage && (
+                        <div className="relative aspect-video bg-white/5 rounded-2xl overflow-hidden border border-white/10 mb-6">
+                            <img
+                                src={previewImage}
+                                alt="Preview"
+                                className="w-full h-full object-contain"
+                            />
                         </div>
                     )}
 
@@ -306,6 +406,21 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                             })}
                         </div>
                     )}
+
+                    {/* Notes Field (Only on last step) */}
+                    {isLastStep && (
+                        <div className="mt-8 pt-6 border-t border-white/10">
+                            <label className="block text-sm font-medium text-white/60 mb-2">
+                                Notas ou pedidos especiais
+                            </label>
+                            <textarea
+                                value={notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                                placeholder="Ex: Sem gelo, molho à parte..."
+                                className="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:border-[#FF6B2C] focus:outline-none transition-all resize-none h-32"
+                            />
+                        </div>
+                    )}
                 </div>
             </main>
 
@@ -324,7 +439,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                             : 'bg-white/10 text-white/20 cursor-not-allowed'
                             }`}
                     >
-                        {currentStepIndex === visibleSteps.length - 1 ? 'Finalizar Pedido' : 'Próximo Passo →'}
+                        {isLastStep ? 'Finalizar Pedido' : 'Próximo Passo →'}
                     </button>
                 </div>
             </div>
