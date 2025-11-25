@@ -1,11 +1,11 @@
 'use client';
 
 import { useMenu, usePratos } from '@/hooks/useMenu';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
 
-export default function MenuPage() {
+function MenuContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { categorias, loading: loadingCategorias } = useMenu();
@@ -132,54 +132,49 @@ export default function MenuPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="space-y-6">
             {pratos.map((prato) => (
               <div
                 key={prato.id}
-                className="group bg-white/5 rounded-3xl overflow-hidden backdrop-blur-md border border-white/5 hover:border-white/10 transition-all duration-300 hover:bg-white/[0.07] hover:scale-[1.02] hover:shadow-2xl"
+                className="bg-[#1a1a1a] rounded-3xl overflow-hidden border border-white/10"
               >
-                <div className="aspect-[4/3] w-full bg-white/5 relative overflow-hidden">
-                  {prato.imagem ? (
-                    // eslint-disable-next-line @next/next/no-img-element
+                {/* Image */}
+                {prato.imagem && (
+                  <div className="aspect-[4/3] w-full bg-white/5 relative overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={prato.imagem}
                       alt={prato.nome}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-cover"
                     />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-white/5 to-white/0">
-                      <span className="text-4xl opacity-20">✨</span>
-                    </div>
-                  )}
-
-                  {/* Overlay Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-60" />
-
-                  <div className="absolute bottom-4 left-4 right-4 flex justify-between items-end">
-                    <span className="text-2xl font-bold text-white tracking-tight drop-shadow-lg">
-                      {prato.preco.toFixed(2)}€
-                    </span>
                   </div>
-                </div>
+                )}
 
-                <div className="p-5 space-y-4">
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-2 leading-tight group-hover:text-[#FF6B2C] transition-colors">
+                <div className="p-6 space-y-4">
+                  {/* Title and Price */}
+                  <div className="flex items-start justify-between gap-4">
+                    <h3 className="text-xl font-bold text-white leading-tight flex-1">
                       {prato.nome}
                     </h3>
-                    {prato.descricao && (
-                      <p className="text-sm text-white/50 leading-relaxed line-clamp-2">
-                        {prato.descricao}
-                      </p>
-                    )}
+                    <span className="text-xl font-bold text-[#FF6B2C] whitespace-nowrap">
+                      €{prato.preco.toFixed(2)}
+                    </span>
                   </div>
 
+                  {/* Description */}
+                  {prato.descricao && (
+                    <p className="text-sm text-white/60 leading-relaxed">
+                      {prato.descricao}
+                    </p>
+                  )}
+
+                  {/* Button */}
                   <button
                     onClick={() => handleAdicionarAoCarrinho(prato)}
-                    className="w-full bg-white/10 hover:bg-[#FF6B2C] text-white py-3.5 rounded-2xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 group/btn border border-white/5 hover:border-[#FF6B2C]"
+                    className="w-full bg-[#C6A87C] hover:bg-[#B5966A] text-white py-3.5 rounded-full font-semibold transition-all duration-300 flex items-center justify-center gap-2"
                   >
-                    <span>Adicionar ao Pedido</span>
-                    <span className="group-hover/btn:translate-x-1 transition-transform">→</span>
+                    <span>Personalizar</span>
+                    <span>→</span>
                   </button>
                 </div>
               </div>
@@ -198,5 +193,13 @@ export default function MenuPage() {
         }
       `}</style>
     </div>
+  );
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-black flex items-center justify-center text-white">Carregando...</div>}>
+      <MenuContent />
+    </Suspense>
   );
 }
