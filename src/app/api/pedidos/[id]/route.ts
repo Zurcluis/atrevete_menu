@@ -1,0 +1,187 @@
+import { NextResponse } from 'next/server';
+import { NeonDatabase } from '@/lib/database';
+
+const sql = NeonDatabase.getInstance();
+
+export async function GET(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const { id } = await params;
+        const pedidoId = parseInt(id);
+
+        if (isNaN(pedidoId)) {
+            return NextResponse.json(
+                { success: false, error: 'ID inválido' },
+                { status: 400 }
+            );
+        }
+
+        const pedidos = await sql`
+            SELECT 
+                p.id,
+                p.mesa_id,
+                m.codigo as mesa_codigo,
+                p.estado,
+                p.total,
+                p.created_at,
+                EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 60 as tempo_minutos
+            FROM pedidos p
+            LEFT JOIN mesas m ON m.id = p.mesa_id
+            WHERE p.id = ${pedidoId}
+        `;
+
+        if (!pedidos || pedidos.length === 0) {
+            return NextResponse.json(
+                { success: false, error: 'Pedido não encontrado' },
+                { status: 404 }
+            );
+        }
+
+        const pedido = pedidos[0];
+
+        let itens = [];
+        try {
+            itens = await sql`
+                SELECT 
+                    ip.id,
+                    ip.quantidade,
+                    ip.preco_unitario as preco,
+                    ip.observacoes,
+                    pr.nome as prato_nome
+                FROM itens_pedido ip
+                LEFT JOIN pratos pr ON pr.id = ip.prato_id
+                WHERE ip.pedido_id = ${pedidoId}
+            `;
+        } catch {
+            // Ignore se falhar
+        }
+
+        const itensProcessados = itens.map((item: Record<string, unknown>) => {
+            let nome = item.prato_nome as string;
+            let notas = null;
+
+            if (!nome && item.observacoes) {
+                const obs = item.observacoes as string;
+                const parts = obs.split(' | ');
+                nome = parts[0];
+                if (parts.length > 1) {
+                    notas = parts.slice(1).join(' | ');
+                }
+            }
+
+            return {
+                id: item.id,
+                nome: nome || 'Item',
+                quantidade: item.quantidade,
+                preco: Number(item.preco),
+                notas: notas
+            };
+        });
+
+        return NextResponse.json({
+            success: true,
+            data: {
+                id: pedido.id,
+                mesa_id: pedido.mesa_id,
+                mesa_codigo: pedido.mesa_codigo,
+                estado: pedido.estado,
+                total: Number(pedido.total),
+                created_at: pedido.created_at,
+                tempo_minutos: Math.round(Number(pedido.tempo_minutos) || 0),
+                tempo_estimado: 15,
+                itens: itensProcessados
+            }
+        });
+    } catch (error) {
+        console.error('Erro ao buscar pedido:', error);
+        return NextResponse.json(
+            { success: false, error: 'Erro ao buscar pedido: ' + (error as Error).message },
+            { status: 500 }
+        );
+    }
+}
+
+export async function PATCH(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const { id } = await params;
+        const pedidoId = parseInt(id);
+
+        if (isNaN(pedidoId)) {
+            return NextResponse.json(
+                { success: false, error: 'ID inválido' },
+                { status: 400 }
+            );
+        }
+
+        const body = await request.json();
+        const { estado } = body;
+
+        if (!estado) {
+            return NextResponse.json(
+                { success: false, error: 'Estado é obrigatório' },
+                { status: 400 }
+            );
+        }
+
+        const result = await sql`
+            UPDATE pedidos 
+            SET estado = ${estado}
+            WHERE id = ${pedidoId}
+            RETURNING id, estado
+        `;
+
+        if (!result || result.length === 0) {
+            return NextResponse.json(
+                { success: false, error: 'Pedido não encontrado' },
+                { status: 404 }
+            );
+        }
+
+        return NextResponse.json({
+            success: true,
+            data: result[0]
+        });
+    } catch (error) {
+        console.error('Erro ao atualizar pedido:', error);
+        return NextResponse.json(
+            { success: false, error: 'Erro ao atualizar pedido: ' + (error as Error).message },
+            { status: 500 }
+        );
+    }
+}
+
+export async function DELETE(
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const { id } = await params;
+        const pedidoId = parseInt(id);
+
+        if (isNaN(pedidoId)) {
+            return NextResponse.json(
+                { success: false, error: 'ID inválido' },
+                { status: 400 }
+            );
+        }
+
+        await sql`DELETE FROM itens_pedido WHERE pedido_id = ${pedidoId}`;
+        await sql`DELETE FROM pedidos WHERE id = ${pedidoId}`;
+
+        return NextResponse.json({
+            success: true,
+            message: 'Pedido eliminado'
+        });
+    } catch (error) {
+        console.error('Erro ao eliminar pedido:', error);
+        return NextResponse.json(
+            { success: false, error: 'Erro ao eliminar pedido: ' + (error as Error).message },
+            { status: 500 }
+        );
+    }
+}

@@ -1,45 +1,52 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
-import { useStore } from '@/store/store';
+import Image from 'next/image';
 
 export default function CartPage() {
     const router = useRouter();
     const { items, removeItem, clearCart, getTotal, orderNotes, setOrderNotes } = useCartStore();
-    const { selectedTableId, addToOrder, sendOrder } = useStore();
+    const [sending, setSending] = useState(false);
     const total = getTotal();
 
-    const handleSendOrder = () => {
-        if (!selectedTableId) {
-            alert('Erro: Nenhuma mesa selecionada. Por favor volte ao início.');
-            router.push('/select-table');
-            return;
-        }
+    const handleSendOrder = async () => {
+        if (items.length === 0) return;
 
-        if (confirm('Confirmar envio do pedido para a cozinha?')) {
-            // Transfer items from local cart to global order store
-            items.forEach(item => {
-                addToOrder(selectedTableId, {
-                    nomePrato: item.name,
-                    quantidade: item.quantity,
-                    precoUnitario: item.price,
-                    isPersonalizado: !!item.selectedOptions,
-                    notas: item.notes,
-                    pratoId: item.id,
-                    menuConfig: item.menuConfig,
-                    ingredientesExtras: [] // Map if needed, but for now empty
-                });
+        setSending(true);
+
+        try {
+            const response = await fetch('/api/pedidos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    itens: items.map(item => ({
+                        prato_id: item.id,
+                        nome: item.name,
+                        quantidade: item.quantity,
+                        preco_unitario: item.price,
+                        notas: item.notes,
+                        opcoes: item.selectedOptions
+                    })),
+                    notas: orderNotes,
+                    total: total
+                })
             });
 
-            // Send the order
-            sendOrder(selectedTableId);
+            const data = await response.json();
 
-            // Clear local cart
-            clearCart();
-
-            alert('Pedido enviado com sucesso!');
-            router.push('/menu');
+            if (data.success) {
+                clearCart();
+                router.push(`/pedido/${data.data.pedido_id}`);
+            } else {
+                alert('Erro ao enviar pedido. Tente novamente.');
+            }
+        } catch (error) {
+            console.error('Erro ao enviar pedido:', error);
+            alert('Erro ao enviar pedido. Tente novamente.');
+        } finally {
+            setSending(false);
         }
     };
 
@@ -47,13 +54,6 @@ export default function CartPage() {
         if (confirm('Tens a certeza que queres limpar o pedido?')) {
             clearCart();
             router.push('/menu');
-        }
-    };
-
-    const handleRestart = () => {
-        if (confirm('Tens a certeza que queres recomeçar? O teu pedido atual será perdido.')) {
-            clearCart();
-            router.push('/select-table');
         }
     };
 
@@ -66,143 +66,188 @@ export default function CartPage() {
     };
 
     const getCartItemImage = (item: import('@/store/cart-store').CartItem) => {
-        // Fix for legacy items with .png extension
         if (item.id === 'menu_atrevete') {
             return '/menus/atrevete_a_escolher/completo.jpg';
         }
-        return item.image || '/menus/atrevete_a_escolher/inicio.png';
+        return item.image || '/menus/placeholder.png';
     };
 
     if (items.length === 0) {
         return (
-            <div className="min-h-screen bg-black text-white flex flex-col items-center justify-center p-6 text-center space-y-6">
-                <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center">
-                    <span className="text-4xl">🛒</span>
+            <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col items-center justify-center p-6 text-center">
+                <div className="animate-fade-in-up space-y-6">
+                    <div className="w-24 h-24 glass-card rounded-full flex items-center justify-center mx-auto">
+                        <span className="text-5xl">🛒</span>
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-bold text-white/90 mb-2">O teu pedido está vazio</h2>
+                        <p className="text-white/50">Adiciona pratos deliciosos ao teu pedido</p>
+                    </div>
+                    <button
+                        onClick={() => router.push('/menu')}
+                        className="btn-gold px-10 py-4 text-lg"
+                    >
+                        Ver Menu
+                    </button>
                 </div>
-                <h2 className="text-2xl font-bold text-white/80">O teu pedido está vazio</h2>
-                <button
-                    onClick={() => router.push('/menu')}
-                    className="bg-[#FF6B2C] px-8 py-3 rounded-full font-bold text-white hover:bg-[#FF5722] transition-colors"
-                >
-                    Voltar ao Menu
-                </button>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-black text-white pb-60 pt-6 px-4">
-            <header className="flex items-center justify-between mb-8 sticky top-0 bg-black/80 backdrop-blur-xl p-4 -mx-4 z-10 border-b border-white/10">
-                <button onClick={() => router.back()} className="text-white/60 hover:text-white">← Voltar</button>
-                <h1 className="text-xl font-bold">Pedido da Mesa</h1>
-                <button
-                    onClick={handleRestart}
-                    className="text-xs text-white/40 hover:text-white border border-white/10 rounded-full px-3 py-1"
-                >
-                    Recomeçar
-                </button>
+        <div className="min-h-screen bg-[#0A0A0A] text-white pb-72">
+            {/* Header */}
+            <header className="header-glass sticky top-0 z-50 safe-area-top">
+                <div className="flex items-center justify-between px-5 py-4">
+                    <button 
+                        onClick={() => router.back()} 
+                        className="btn-icon"
+                        aria-label="Voltar"
+                    >
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M15 18l-6-6 6-6"/>
+                        </svg>
+                    </button>
+                    <h1 className="text-xl font-bold">Pedido da Mesa</h1>
+                    <div className="w-12" />
+                </div>
             </header>
 
-            <div className="flex flex-col gap-4">
-                {items.map((item) => (
-                    <div key={item.cartItemId} className="bg-white/5 rounded-2xl p-5 border border-white/10 flex justify-between items-start">
-                        <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                                {/* Image Thumbnail */}
-                                <div className="w-12 h-12 rounded-lg overflow-hidden relative flex-shrink-0">
-                                    <img
+            <main className="px-5 pt-6">
+                {/* Add More Items Button */}
+                <button
+                    onClick={() => router.push('/menu')}
+                    className="w-full mb-6 py-5 glass-card border-2 border-dashed border-white/15 hover:border-[#D4A03A]/50 rounded-2xl text-white/60 hover:text-white font-medium transition-all flex items-center justify-center gap-3 group"
+                >
+                    <span className="w-8 h-8 rounded-full bg-[#D4A03A]/20 flex items-center justify-center text-[#D4A03A] group-hover:bg-[#D4A03A]/30 transition-colors">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </span>
+                    <span>Adicionar mais itens</span>
+                </button>
+
+                {/* Cart Items */}
+                <div className="flex flex-col gap-4">
+                    {items.map((item, index) => (
+                        <div 
+                            key={item.cartItemId} 
+                            className="glass-card p-5 animate-fade-in-up"
+                            style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}
+                        >
+                            <div className="flex gap-4">
+                                {/* Image */}
+                                <div className="w-20 h-20 rounded-2xl overflow-hidden relative flex-shrink-0 bg-white/5">
+                                    <Image
                                         src={getCartItemImage(item)}
                                         alt={item.name}
-                                        className="w-full h-full object-cover"
+                                        fill
+                                        className="object-cover"
                                         onError={(e) => {
-                                            (e.target as HTMLImageElement).src = '/menus/atrevete_a_escolher/inicio.png';
+                                            (e.target as HTMLImageElement).src = '/menus/placeholder.png';
                                         }}
                                     />
                                 </div>
-                                <div>
-                                    <span className="bg-[#FF6B2C] text-white text-xs font-bold px-2 py-1 rounded-full mr-2">
-                                        {item.quantity}x
-                                    </span>
-                                    <h3 className="font-bold text-lg inline">{item.name}</h3>
-                                </div>
-                            </div>
 
-                            {item.selectedOptions && item.selectedOptions.length > 0 && (
-                                <div className="pl-9 space-y-1">
-                                    {item.selectedOptions.map((opt, i) => (
-                                        <div key={i} className="text-sm text-white/50 flex justify-between">
-                                            <span>• {opt.choiceName}</span>
-                                            {opt.priceExtra > 0 && (
-                                                <span className="text-[#FF6B2C] text-xs">+ {opt.priceExtra.toFixed(2)}€</span>
-                                            )}
+                                {/* Info */}
+                                <div className="flex-1 min-w-0">
+                                    <div className="flex items-start justify-between gap-2 mb-2">
+                                        <div className="flex items-center gap-2">
+                                            <span className="badge-gold">
+                                                {item.quantity}x
+                                            </span>
+                                            <h3 className="font-bold text-base text-white truncate">{item.name}</h3>
                                         </div>
-                                    ))}
-                                </div>
-                            )}
+                                        <span className="font-bold text-[#D4A03A] text-lg whitespace-nowrap">
+                                            €{(item.price * item.quantity).toFixed(2)}
+                                        </span>
+                                    </div>
 
-                            {item.notes && (
-                                <div className="pl-9 mt-2 text-sm text-yellow-500/80 italic">
-                                    Nota: {item.notes}
-                                </div>
-                            )}
-                        </div>
+                                    {/* Selected Options */}
+                                    {item.selectedOptions && item.selectedOptions.length > 0 && (
+                                        <div className="space-y-1 mb-2">
+                                            {item.selectedOptions.map((opt, i) => (
+                                                <div key={i} className="text-sm text-white/50 flex justify-between">
+                                                    <span>• {opt.choiceName}</span>
+                                                    {opt.priceExtra > 0 && (
+                                                        <span className="text-[#D4A03A] text-xs">+€{opt.priceExtra.toFixed(2)}</span>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
 
-                        <div className="flex flex-col items-end gap-3 ml-4">
-                            <span className="font-bold text-[#FF6B2C] text-lg">
-                                {(item.price * item.quantity).toFixed(2)}€
-                            </span>
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => handleEditItem(item)}
-                                    className="text-white/40 hover:text-white text-sm transition-colors"
-                                >
-                                    Editar
-                                </button>
-                                <button
-                                    onClick={() => removeItem(item.cartItemId)}
-                                    className="text-white/40 hover:text-red-400 text-sm transition-colors"
-                                >
-                                    Remover
-                                </button>
+                                    {/* Notes */}
+                                    {item.notes && (
+                                        <div className="text-sm text-amber-400/80 italic bg-amber-500/10 px-3 py-1.5 rounded-lg inline-block">
+                                            📝 {item.notes}
+                                        </div>
+                                    )}
+
+                                    {/* Actions */}
+                                    <div className="flex gap-4 mt-3">
+                                        <button
+                                            onClick={() => handleEditItem(item)}
+                                            className="text-white/40 hover:text-white text-sm font-medium transition-colors"
+                                        >
+                                            Editar
+                                        </button>
+                                        <button
+                                            onClick={() => removeItem(item.cartItemId)}
+                                            className="text-white/40 hover:text-red-400 text-sm font-medium transition-colors"
+                                        >
+                                            Remover
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
 
-            {/* Order Notes */}
-            <div className="mt-8 mb-4">
-                <label className="block text-sm font-medium text-white/60 mb-2">
-                    Notas do Pedido (Opcional)
-                </label>
-                <textarea
-                    value={orderNotes}
-                    onChange={(e) => setOrderNotes(e.target.value)}
-                    placeholder="Ex: Trazer tudo junto, alergias..."
-                    className="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/30 focus:border-[#FF6B2C] focus:outline-none transition-all resize-none h-24"
-                />
-            </div>
+                {/* Order Notes */}
+                <div className="mt-8 animate-fade-in" style={{ animationDelay: '200ms', opacity: 0 }}>
+                    <label className="block text-sm font-semibold text-white/60 mb-3 uppercase tracking-wider">
+                        Notas do Pedido (Opcional)
+                    </label>
+                    <textarea
+                        value={orderNotes}
+                        onChange={(e) => setOrderNotes(e.target.value)}
+                        placeholder="Ex: Trazer tudo junto, alergias..."
+                        className="input-glass w-full h-28 resize-none"
+                    />
+                </div>
+            </main>
 
             {/* Footer */}
-            <div className="fixed bottom-0 left-0 right-0 p-6 bg-black/90 backdrop-blur-xl border-t border-white/10 z-50 flex flex-col gap-4">
-                <div className="flex justify-between items-end mb-2">
-                    <span className="text-white/60">Total a Pagar</span>
-                    <span className="text-3xl font-bold text-[#FF6B2C]">
-                        {total.toFixed(2)}€
+            <div className="fixed bottom-0 left-0 right-0 glass-panel p-5 z-50 safe-area-bottom">
+                <div className="flex justify-between items-center mb-5">
+                    <span className="text-white/60 font-medium">Total a Pagar</span>
+                    <span className="text-3xl font-bold text-gradient-gold">
+                        €{total.toFixed(2)}
                     </span>
                 </div>
 
                 <div className="flex flex-col gap-3">
                     <button
                         onClick={handleSendOrder}
-                        className="w-full bg-[#FF6B2C] hover:bg-[#FF5722] text-white font-bold py-4 rounded-2xl text-lg transition-all shadow-lg shadow-[#FF6B2C]/20"
+                        disabled={sending}
+                        className={`btn-gold w-full py-5 text-lg ${sending ? 'opacity-70 cursor-not-allowed' : ''}`}
                     >
-                        Enviar Pedido
+                        {sending ? (
+                            <span className="flex items-center justify-center gap-3">
+                                <span className="w-5 h-5 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                                A enviar...
+                            </span>
+                        ) : (
+                            'Enviar Pedido'
+                        )}
                     </button>
 
                     <button
                         onClick={handleClearOrder}
-                        className="w-full py-3 text-sm text-red-400 hover:text-red-300 transition-colors"
+                        className="w-full py-3 text-sm text-red-400/80 hover:text-red-400 transition-colors font-medium"
                     >
                         Limpar Pedido
                     </button>

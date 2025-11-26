@@ -1,4 +1,4 @@
-import { neon, NeonQueryFunction } from '@neondatabase/serverless';
+import { neon } from '@neondatabase/serverless';
 
 interface NeonConfig {
   databaseUrl: string;
@@ -8,7 +8,7 @@ interface NeonConfig {
 }
 
 class NeonDatabase {
-  private static instance: NeonQueryFunction<false, false>;
+  private static instance: any;
   private static config: NeonConfig;
 
   static configure(config: NeonConfig) {
@@ -26,33 +26,30 @@ class NeonDatabase {
     return this.instance;
   }
 
-  static async query(sql: string, params: unknown[] = []) {
+  static async query(sql: string, params: any[] = []) {
     const db = this.getInstance();
     let retries = 3;
-
+    
     while (retries > 0) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const result = await db(sql as any, params as any);
-        return result;
+        return await db(sql, params);
       } catch (error) {
         retries--;
         if (retries === 0) throw error;
-
+        
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
     }
   }
 
-  static async transaction(queries: Array<{ sql: string; params?: unknown[] }>) {
+  static async transaction(queries: Array<{ sql: string; params?: any[] }>) {
     const db = this.getInstance();
-
+    
     await db`BEGIN`;
     try {
       const results = [];
       for (const query of queries) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const result = await db(query.sql as any, query.params as any || []);
+        const result = await db(query.sql, query.params || []);
         results.push(result);
       }
       await db`COMMIT`;
@@ -74,3 +71,4 @@ if (process.env.DATABASE_URL) {
 }
 
 export { NeonDatabase };
+

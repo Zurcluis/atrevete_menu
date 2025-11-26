@@ -16,9 +16,7 @@
     "backup:create": "tsx src/scripts/backup.ts create",
     "backup:restore": "tsx src/scripts/backup.ts restore",
     "monitor": "tsx src/scripts/monitor.ts",
-    "verify": "tsx src/scripts/verify.ts",
-    "seed:menu": "tsx src/scripts/seed-menu-completo.ts",
-    "export:menu": "tsx src/scripts/export-menu-json.ts"
+    "verify": "tsx src/scripts/verify.ts"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.7",

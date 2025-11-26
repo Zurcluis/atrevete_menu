@@ -6,14 +6,16 @@ import clsx from 'clsx';
 interface MenuPreviewProps {
     opcaoPrincipal?: string | null;
     topping?: string | null;
+    fruta?: string | null;
     bebidaQuente?: string | null;
     className?: string;
-    customImage?: string;
+    customImage?: string; // New prop for full override
 }
 
 export function MenuPreview({
     opcaoPrincipal,
     topping,
+    fruta,
     bebidaQuente,
     className,
     customImage

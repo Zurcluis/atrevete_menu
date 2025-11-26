@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
+import Image from 'next/image';
 
 interface Option {
     id: string;
@@ -70,12 +71,10 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         fetchProduct();
     }, [id]);
 
-    // Load existing data if editing
     useEffect(() => {
         if (editId && items.length > 0) {
             const item = items.find(i => i.cartItemId === editId);
             if (item && item.selectedOptions) {
-                // Reconstruct selections from selectedOptions
                 const newSelections: Record<string, string[]> = {};
                 item.selectedOptions.forEach(opt => {
                     if (!newSelections[opt.stepId]) {
@@ -85,11 +84,9 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                 });
                 setSelections(newSelections);
 
-                // Load notes if present (either in notes field or as a special option)
                 if (item.notes) {
                     setNotes(item.notes);
                 } else {
-                    // Check for note in selectedOptions (legacy way if any)
                     const noteOption = item.selectedOptions.find(o => o.stepId === 'notes');
                     if (noteOption) {
                         setNotes(noteOption.choiceName);
@@ -99,7 +96,6 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
         }
     }, [editId, items]);
 
-    // Filter steps based on conditions
     const visibleSteps = product?.configuracao?.steps.filter((step) => {
         if (!step.condition) return true;
         const previousSelection = selections[step.condition.stepId];
@@ -204,60 +200,36 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             addItem(cartItemData);
         }
 
-        // Redirect to cart to review order
         router.push('/cart');
     };
 
-    // --- VISUAL ASSEMBLY LOGIC ---
     const getPreviewImage = () => {
         if (!product || !product.nome.toLowerCase().includes('atreve-te')) return null;
         if (!currentStep) return '/menus/atrevete_a_escolher/inicio.png';
 
         const stepId = currentStep.id;
-
-        // Helper to check if current step has a selection
         const hasSelection = (sId: string) => {
             return selections[sId] && selections[sId].length > 0;
         };
 
-        // Step 1: Sumo
-        // If current is Sumo, show Sumo image ONLY if selected, else show start image
         if (stepId === 'step_sumo') {
             return hasSelection('step_sumo') ? '/menus/atrevete_a_escolher/sumo.jpg' : '/menus/atrevete_a_escolher/inicio.png';
         }
-
-        // Step 2: Prato Principal (Opção A/B/C/D)
-        // If current is Principal, show Sumo image (previous state)
         if (stepId === 'step_principal') {
             return '/menus/atrevete_a_escolher/sumo.jpg';
         }
-
-        // Step 3: Pão
-        // If current is Pão, show Pão image if selected, else show Sumo image (previous state)
         if (stepId === 'step_pao') {
             return hasSelection('step_pao') ? '/menus/atrevete_a_escolher/pao.jpg' : '/menus/atrevete_a_escolher/sumo.jpg';
         }
-
-        // Step 4: Panquecas (Topping)
-        // If current is Topping, show Topping image if selected, else show Pão image (previous state)
         if (stepId === 'step_panqueca_topping') {
             return hasSelection('step_panqueca_topping') ? '/menus/atrevete_a_escolher/panqueca.png' : '/menus/atrevete_a_escolher/pao.jpg';
         }
-
-        // Step 5: Panquecas (Fruta)
-        // If current is Fruta, show Fruta image if selected, else show Topping image (previous state)
         if (stepId === 'step_panqueca_fruta') {
             return hasSelection('step_panqueca_fruta') ? '/menus/atrevete_a_escolher/fruta.jpg' : '/menus/atrevete_a_escolher/panqueca.png';
         }
-
-        // Step 6: Iogurte
-        // If current is Iogurte, show Iogurte image if selected, else show Fruta image (previous state)
         if (stepId === 'step_iogurte') {
             return hasSelection('step_iogurte') ? '/menus/atrevete_a_escolher/iogurte.png' : '/menus/atrevete_a_escolher/fruta.jpg';
         }
-
-        // Step 7: Bebida Quente (Final)
-        // If current is Bebida, show Complete image if selected, else show Iogurte image (previous state)
         if (stepId === 'step_bebida') {
             return hasSelection('step_bebida') ? '/menus/atrevete_a_escolher/completo.jpg' : '/menus/atrevete_a_escolher/iogurte.png';
         }
@@ -267,39 +239,75 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
     const previewImage = getPreviewImage();
 
+    const handleRestart = () => {
+        if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
+            router.push('/select-table');
+        }
+    };
+
     if (loading) {
         return (
-            <div className="min-h-screen bg-black flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[#FF6B2C]"></div>
+            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center">
+                <div className="text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full border-4 border-[#D4A03A]/20 border-t-[#D4A03A] animate-spin mx-auto" />
+                    <p className="text-white/50 font-medium animate-pulse">A carregar...</p>
+                </div>
             </div>
         );
     }
 
-    if (!product) return <div>Produto não encontrado</div>;
+    if (!product) {
+        return (
+            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-6">
+                <div className="text-center space-y-4 animate-fade-in-up">
+                    <span className="text-6xl">🍽️</span>
+                    <p className="text-white/60 text-lg">Produto não encontrado</p>
+                    <button onClick={() => router.back()} className="btn-gold-outline px-6 py-3">
+                        Voltar
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
-    // If no configuration, just show simple add to cart
     if (!product.configuracao || visibleSteps.length === 0) {
         return (
-            <div className="min-h-screen bg-black text-white p-6 flex flex-col items-center justify-center space-y-6">
-                <h1 className="text-3xl font-bold">{product.nome}</h1>
-                <p className="text-white/60">{product.descricao}</p>
-                <p className="text-2xl font-bold text-[#FF6B2C]">{product.preco.toFixed(2)}€</p>
-                <button
-                    onClick={() => {
-                        addItem({
-                            id: product.id.toString(),
-                            name: product.nome,
-                            price: product.preco,
-                            quantity: 1,
-                            image: product.imagem || '/menus/placeholder.png'
-                        });
-                        router.push('/cart');
-                    }}
-                    className="bg-[#FF6B2C] px-8 py-3 rounded-full font-bold"
-                >
-                    Adicionar ao Pedido
-                </button>
-                <button onClick={() => router.back()} className="text-white/40">Cancelar</button>
+            <div className="min-h-screen bg-[#0A0A0A] text-white p-6 flex flex-col items-center justify-center">
+                <div className="max-w-md w-full space-y-6 animate-fade-in-up">
+                    {product.imagem && (
+                        <div className="glass-card overflow-hidden aspect-video relative">
+                            <Image
+                                src={product.imagem}
+                                alt={product.nome}
+                                fill
+                                className="object-cover"
+                            />
+                        </div>
+                    )}
+                    <div className="text-center space-y-3">
+                        <h1 className="text-3xl font-bold">{product.nome}</h1>
+                        <p className="text-white/60">{product.descricao}</p>
+                        <p className="text-3xl font-bold text-gradient-gold">€{product.preco.toFixed(2)}</p>
+                    </div>
+                    <button
+                        onClick={() => {
+                            addItem({
+                                id: product.id.toString(),
+                                name: product.nome,
+                                price: product.preco,
+                                quantity: 1,
+                                image: product.imagem || '/menus/placeholder.png'
+                            });
+                            router.push('/cart');
+                        }}
+                        className="btn-gold w-full py-5 text-lg"
+                    >
+                        Adicionar ao Pedido
+                    </button>
+                    <button onClick={() => router.back()} className="w-full py-3 text-white/40 hover:text-white transition-colors">
+                        Cancelar
+                    </button>
+                </div>
             </div>
         );
     }
@@ -315,109 +323,133 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
     };
 
     const isLastStep = currentStepIndex === visibleSteps.length - 1;
-
-    const handleRestart = () => {
-        if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
-            router.push('/select-table');
-        }
-    };
+    const progressPercent = ((currentStepIndex + 1) / visibleSteps.length) * 100;
 
     return (
-        <div className="min-h-screen bg-black text-white pb-24 flex flex-col">
+        <div className="min-h-screen bg-[#0A0A0A] text-white pb-32 flex flex-col">
             {/* Header */}
-            <div className="p-6 border-b border-white/10 bg-black/80 backdrop-blur-xl sticky top-0 z-50">
-                <div className="flex items-center justify-between mb-4">
-                    <button onClick={handleBack} className="text-white/60 hover:text-white">
-                        ← Voltar
-                    </button>
-                    <button
-                        onClick={handleRestart}
-                        className="text-xs text-white/40 hover:text-white border border-white/10 rounded-full px-3 py-1"
-                    >
-                        Recomeçar
-                    </button>
+            <header className="header-glass sticky top-0 z-50 safe-area-top">
+                <div className="px-5 py-4">
+                    <div className="flex items-center justify-between mb-4">
+                        <button 
+                            onClick={handleBack} 
+                            className="btn-icon"
+                            aria-label="Voltar"
+                        >
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M15 18l-6-6 6-6"/>
+                            </svg>
+                        </button>
+                        <button
+                            onClick={handleRestart}
+                            className="btn-glass px-4 py-2 text-sm"
+                        >
+                            Recomeçar
+                        </button>
+                    </div>
+                    
+                    {/* Progress */}
+                    <div className="flex items-center justify-between mb-3">
+                        <span className="font-semibold text-white/50 text-sm uppercase tracking-wider">
+                            Passo {currentStepIndex + 1} de {visibleSteps.length}
+                        </span>
+                    </div>
+                    <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <div
+                            className="h-full rounded-full transition-all duration-500 ease-out"
+                            style={{ 
+                                width: `${progressPercent}%`,
+                                background: 'linear-gradient(90deg, #D4A03A 0%, #E8B84A 100%)'
+                            }}
+                        />
+                    </div>
                 </div>
-                <div className="flex items-center justify-between mb-2">
-                    <span className="font-medium text-white/40 text-sm">
-                        Passo {currentStepIndex + 1} de {visibleSteps.length}
-                    </span>
-                </div>
-                <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                    <div
-                        className="h-full bg-[#FF6B2C] transition-all duration-300"
-                        style={{ width: `${((currentStepIndex + 1) / visibleSteps.length) * 100}%` }}
-                    />
-                </div>
-            </div>
+            </header>
 
             {/* Content */}
-            <main className="flex-1 p-6 max-w-2xl mx-auto w-full">
-                <div className="space-y-6 animate-fadeIn">
-                    {/* Visual Assembly Image */}
+            <main className="flex-1 px-5 py-6 max-w-2xl mx-auto w-full">
+                <div className="space-y-6 animate-fade-in-up" style={{ opacity: 0 }}>
+                    {/* Visual Preview Image */}
                     {product.nome.toLowerCase().includes('atreve-te') && previewImage && (
-                        <div className="relative aspect-video bg-white/5 rounded-2xl overflow-hidden border border-white/10 mb-6">
-                            <img
+                        <div className="glass-card overflow-hidden aspect-video relative">
+                            <Image
                                 src={previewImage}
                                 alt="Preview"
-                                className="w-full h-full object-contain"
+                                fill
+                                className="object-contain"
+                                priority
                             />
                         </div>
                     )}
 
+                    {/* Step Title */}
                     <div className="space-y-2">
-                        <h1 className="text-3xl font-bold">{currentStep.title}</h1>
+                        <h1 className="text-3xl font-bold text-gradient-gold">{currentStep.title}</h1>
                         {currentStep.description && (
-                            <p className="text-white/60 text-lg">{currentStep.description}</p>
+                            <p className="text-white/50 text-lg">{currentStep.description}</p>
                         )}
                     </div>
 
+                    {/* Options */}
                     {currentStep.type === 'info' ? (
-                        <div className="bg-white/5 rounded-2xl p-6 border border-white/10">
-                            <p className="text-center text-white/80">Este item está incluído no seu menu.</p>
+                        <div className="glass-card p-6">
+                            <p className="text-center text-white/70">Este item está incluído no teu menu.</p>
                         </div>
                     ) : (
                         <div className="space-y-3">
-                            {currentStep.options?.map((option) => {
+                            {currentStep.options?.map((option, index) => {
                                 const isSelected = selections[currentStep.id]?.includes(option.id);
                                 return (
                                     <button
                                         key={option.id}
                                         onClick={() => handleOptionSelect(option.id, currentStep.type as 'single' | 'multiple')}
-                                        className={`w-full p-4 rounded-xl border transition-all duration-200 flex items-center justify-between group ${isSelected
-                                            ? 'bg-[#FF6B2C]/20 border-[#FF6B2C] text-white'
-                                            : 'bg-white/5 border-white/5 hover:bg-white/10 text-white/60'
-                                            }`}
+                                        className={`w-full p-5 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between group animate-fade-in-up ${
+                                            isSelected
+                                                ? 'glass-card-gold border-[#D4A03A]/50'
+                                                : 'glass-card border-transparent hover:border-white/10'
+                                        }`}
+                                        style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}
                                     >
                                         <div className="text-left">
-                                            <span className={`font-medium ${isSelected ? 'text-white' : 'text-white/80'}`}>
+                                            <span className={`font-semibold text-lg ${isSelected ? 'text-white' : 'text-white/80'}`}>
                                                 {option.name}
                                             </span>
                                             {option.description && (
                                                 <p className="text-sm text-white/40 mt-1">{option.description}</p>
                                             )}
+                                            {!option.price_extra && (
+                                                <span className="text-xs text-white/40 mt-1 block">Incluído no menu</span>
+                                            )}
                                         </div>
-                                        {option.price_extra ? (
-                                            <span className="text-[#FF6B2C] font-bold">+{option.price_extra.toFixed(2)}€</span>
-                                        ) : (
-                                            isSelected && <span className="text-[#FF6B2C]">✓</span>
-                                        )}
+                                        <div className="flex items-center gap-3">
+                                            {option.price_extra ? (
+                                                <span className="text-[#D4A03A] font-bold">+€{option.price_extra.toFixed(2)}</span>
+                                            ) : null}
+                                            {isSelected && (
+                                                <div className="w-7 h-7 rounded-full bg-[#D4A03A] flex items-center justify-center">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                        <polyline points="20 6 9 17 4 12"/>
+                                                    </svg>
+                                                </div>
+                                            )}
+                                        </div>
                                     </button>
                                 );
                             })}
                         </div>
                     )}
 
-                    {/* Notes Field (Only on last step) */}
+                    {/* Notes Field (Last Step) */}
                     {isLastStep && (
-                        <div className="mt-8 pt-6 border-t border-white/10">
-                            <label className="block text-sm font-medium text-white/60 mb-2">
+                        <div className="pt-6 border-t border-white/10 animate-fade-in" style={{ animationDelay: '200ms', opacity: 0 }}>
+                            <label className="block text-sm font-semibold text-white/50 mb-3 uppercase tracking-wider">
                                 Notas ou pedidos especiais
                             </label>
                             <textarea
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="Ex: Sem gelo, molho à parte..."
-                                className="w-full p-4 rounded-xl bg-white/5 border border-white/10 text-white placeholder-white/20 focus:border-[#FF6B2C] focus:outline-none transition-all resize-none h-32"
+                                className="input-glass w-full h-28 resize-none"
                             />
                         </div>
                     )}
@@ -425,21 +457,27 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             </main>
 
             {/* Footer */}
-            <div className="fixed bottom-0 left-0 right-0 p-6 bg-black/90 backdrop-blur-xl border-t border-white/10">
+            <div className="fixed bottom-0 left-0 right-0 glass-panel p-5 z-50 safe-area-bottom">
                 <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
                     <div className="flex flex-col">
-                        <span className="text-white/40 text-sm">Total estimado</span>
-                        <span className="text-2xl font-bold text-[#FF6B2C]">{totalPrice.toFixed(2)}€</span>
+                        <span className="text-white/50 text-sm font-medium">Total estimado</span>
+                        <span className="text-3xl font-bold text-gradient-gold">€{totalPrice.toFixed(2)}</span>
                     </div>
                     <button
                         onClick={handleNext}
                         disabled={!isStepValid()}
-                        className={`px-8 py-4 rounded-2xl font-bold text-lg transition-all ${isStepValid()
-                            ? 'bg-[#FF6B2C] hover:bg-[#FF5722] text-white shadow-lg shadow-[#FF6B2C]/20'
-                            : 'bg-white/10 text-white/20 cursor-not-allowed'
-                            }`}
+                        className={`px-8 py-5 rounded-2xl font-bold text-lg transition-all flex items-center gap-2 ${
+                            isStepValid()
+                                ? 'btn-gold'
+                                : 'bg-white/10 text-white/30 cursor-not-allowed'
+                        }`}
                     >
-                        {isLastStep ? 'Finalizar Pedido' : 'Próximo Passo →'}
+                        {isLastStep ? 'Finalizar' : 'Próximo Passo'}
+                        {!isLastStep && (
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                            </svg>
+                        )}
                     </button>
                 </div>
             </div>

@@ -4,44 +4,42 @@ import { NeonDatabase } from '@/lib/database';
 const sql = NeonDatabase.getInstance();
 
 export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ categoriaId: string }> }
+    request: Request,
+    { params }: { params: Promise<{ categoriaId: string }> }
 ) {
-  try {
-    const { categoriaId } = await params;
+    try {
+        const { categoriaId } = await params;
 
-    const pratos = await sql`
-      SELECT 
-        id,
-        nome,
-        descricao,
-        preco_base as preco,
-        imagem_card_url as imagem,
-        permitir_personalizar,
-        pode_mostrar_na_mesa,
-        configuracao
-      FROM pratos
-      WHERE categoria_id = ${parseInt(categoriaId)}
-      ORDER BY nome
-    `;
+        const pratos = await sql`
+            SELECT 
+                id,
+                nome,
+                descricao,
+                preco_base as preco,
+                imagem_card_url as imagem,
+                permitir_personalizar,
+                pode_mostrar_na_mesa,
+                configuracao
+            FROM pratos
+            WHERE categoria_id = ${parseInt(categoriaId)}
+            ORDER BY nome ASC
+        `;
 
-    const data = pratos.map(prato => ({
-      ...prato,
-      preco: Number(prato.preco)
-    }));
+        const processedPratos = pratos.map((prato: Record<string, unknown>) => ({
+            ...prato,
+            preco: Number(prato.preco)
+        }));
 
-    return NextResponse.json({
-      success: true,
-      data: data,
-      total: data.length
-    });
-  } catch (error) {
-    console.error('Erro ao buscar pratos:', error);
-    return NextResponse.json(
-      { success: false, error: 'Erro ao buscar pratos' },
-      { status: 500 }
-    );
-  }
+        return NextResponse.json({
+            success: true,
+            data: processedPratos
+        });
+    } catch (error) {
+        console.error('Erro ao buscar pratos da categoria:', error);
+        return NextResponse.json(
+            { success: false, error: 'Erro ao buscar pratos' },
+            { status: 500 }
+        );
+    }
 }
-
 

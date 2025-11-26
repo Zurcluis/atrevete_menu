@@ -10,28 +10,22 @@ export default function SelectTablePage() {
     const setTable = useStore((state) => state.setTable);
 
     const handleTableSelect = (code: string) => {
-        // Normalize input: if user enters "1", treat as "MESA 1" or just "1"
-        // Construct ID consistently. MOCK_TABLES uses "mesa_1".
-        // If code is just a number, use it.
         const cleanCode = code.replace(/[^0-9]/g, '');
         const tableId = `mesa_${cleanCode}`;
-
-        // We pass 1 as default seat since it's no longer selected
-        setTable(tableId, `MESA ${cleanCode}`, 1);
-
-        // Navigate to language selection (correct flow: table -> language -> categories)
+        setTable(tableId, `Mesa ${cleanCode}`, 1);
         router.push('/idioma');
     };
 
     return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-4 relative overflow-hidden">
-            {/* Background Elements */}
-            <div className="absolute top-[-20%] left-[-20%] w-[60%] h-[60%] bg-[var(--atreve-primary)] rounded-full blur-[120px] opacity-20 pointer-events-none" />
-            <div className="absolute bottom-[-20%] right-[-20%] w-[60%] h-[60%] bg-[var(--atreve-neon)] rounded-full blur-[120px] opacity-10 pointer-events-none" />
+        <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-5 relative overflow-hidden safe-area-top safe-area-bottom">
+            {/* Background Glow Effects */}
+            <div className="absolute top-[-30%] left-[-20%] w-[80%] h-[80%] bg-[#D4A03A] rounded-full blur-[150px] opacity-10 pointer-events-none" />
+            <div className="absolute bottom-[-30%] right-[-20%] w-[70%] h-[70%] bg-[#C87533] rounded-full blur-[150px] opacity-8 pointer-events-none" />
 
-            <div className="z-10 w-full max-w-2xl flex flex-col gap-8">
+            <div className="z-10 w-full max-w-lg flex flex-col gap-8 animate-fade-in-up">
+                {/* Logo */}
                 <div className="flex flex-col items-center">
-                    <div className="relative w-full h-auto mb-4">
+                    <div className="relative w-full max-w-md mb-6">
                         <Image
                             src="/logo_atrevete.png"
                             alt="Atreve-te...! Restro-Brunch"
@@ -43,17 +37,19 @@ export default function SelectTablePage() {
                     </div>
 
                     {/* Floor Plan */}
-                    <div className="w-full relative bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] rounded-xl p-2 overflow-hidden">
+                    <div className="w-full relative glass-card p-3 overflow-hidden">
                         <Image
                             src="/menus/planta-numerada.png"
                             alt="Planta do Restaurante"
                             width={800}
                             height={600}
-                            className="w-full h-auto object-contain rounded-lg"
+                            priority
+                            className="w-full h-auto object-contain rounded-xl"
                         />
                     </div>
                 </div>
 
+                {/* Table Selector */}
                 <TableSelector onSubmit={handleTableSelect} />
             </div>
         </div>
