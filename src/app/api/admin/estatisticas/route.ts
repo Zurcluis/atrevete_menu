@@ -3,21 +3,28 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
-export async function GET(request: Request) {
+interface PratoVendido {
+    nome: string;
+    quantidade: number;
+}
+
+interface HoraPico {
+    hora: number;
+    pedidos: number;
+}
+
+interface MediaGasto {
+    media: number;
+}
+
+interface TotalPeriodo {
+    total_pedidos: number;
+    faturamento: number;
+}
+
+export async function GET() {
     try {
-        const { searchParams } = new URL(request.url);
-        const periodo = searchParams.get('periodo') || 'semana';
-
-        let dateFilter = '';
-        if (periodo === 'hoje') {
-            dateFilter = "DATE(created_at) = CURRENT_DATE";
-        } else if (periodo === 'semana') {
-            dateFilter = "created_at >= CURRENT_DATE - INTERVAL '7 days'";
-        } else {
-            dateFilter = "created_at >= CURRENT_DATE - INTERVAL '30 days'";
-        }
-
-        const [pratoMaisVendido] = await sql`
+        const pratoMaisVendidoResult = await sql`
             SELECT 
                 p.nome,
                 SUM(ip.quantidade)::int as quantidade
@@ -29,8 +36,9 @@ export async function GET(request: Request) {
             ORDER BY quantidade DESC
             LIMIT 1
         `;
+        const pratoMaisVendido = (pratoMaisVendidoResult as unknown as PratoVendido[])[0];
 
-        const [horaPico] = await sql`
+        const horaPicoResult = await sql`
             SELECT 
                 EXTRACT(HOUR FROM created_at)::int as hora,
                 COUNT(*)::int as pedidos
@@ -40,20 +48,23 @@ export async function GET(request: Request) {
             ORDER BY pedidos DESC
             LIMIT 1
         `;
+        const horaPico = (horaPicoResult as unknown as HoraPico[])[0];
 
-        const [mediaGasto] = await sql`
+        const mediaGastoResult = await sql`
             SELECT COALESCE(AVG(total), 0)::numeric as media
             FROM pedidos
             WHERE estado = 'pago'
         `;
+        const mediaGasto = (mediaGastoResult as unknown as MediaGasto[])[0];
 
-        const [totalPeriodo] = await sql`
+        const totalPeriodoResult = await sql`
             SELECT 
                 COUNT(*)::int as total_pedidos,
                 COALESCE(SUM(total), 0)::numeric as faturamento
             FROM pedidos
             WHERE estado = 'pago'
         `;
+        const totalPeriodo = (totalPeriodoResult as unknown as TotalPeriodo[])[0];
 
         return NextResponse.json({
             success: true,

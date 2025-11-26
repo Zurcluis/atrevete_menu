@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { useCartStore } from '@/store/cart-store';
@@ -23,7 +23,7 @@ interface Prato {
     configuracao: Record<string, unknown> | null;
 }
 
-export default function MenuPage() {
+function MenuContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const categoriaParam = searchParams.get('categoria');
@@ -326,5 +326,20 @@ export default function MenuPage() {
                 </div>
             )}
         </div>
+    );
+}
+
+export default function MenuPage() {
+    return (
+        <Suspense fallback={
+            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center">
+                <div className="text-center space-y-4">
+                    <div className="w-16 h-16 rounded-full border-4 border-[#D4A03A]/20 border-t-[#D4A03A] animate-spin mx-auto" />
+                    <p className="text-white/50 font-medium animate-pulse">A carregar menu...</p>
+                </div>
+            </div>
+        }>
+            <MenuContent />
+        </Suspense>
     );
 }

@@ -8,6 +8,17 @@ interface BackupConfig {
   compression: boolean;
 }
 
+interface TableRow {
+  tablename: string;
+}
+
+interface ColumnRow {
+  column_name: string;
+  data_type: string;
+  is_nullable: string;
+  column_default: string | null;
+}
+
 class BackupManager {
   private config: BackupConfig;
 
@@ -34,8 +45,9 @@ class BackupManager {
       let backupContent = '';
       backupContent += `-- Backup criado em: ${new Date().toISOString()}\n\n`;
 
-      for (const table of tables) {
-        const tableName = (table as any).tablename;
+      const tablesArray = tables as unknown as TableRow[];
+      for (const table of tablesArray) {
+        const tableName = table.tablename;
         
         const schema = await sql`
           SELECT column_name, data_type, is_nullable, column_default
@@ -48,7 +60,8 @@ class BackupManager {
         backupContent += `DROP TABLE IF EXISTS ${tableName};\n`;
         backupContent += `CREATE TABLE ${tableName} (\n`;
         
-        const columns = (schema as any[]).map(col => {
+        const schemaArray = schema as unknown as ColumnRow[];
+        const columns = schemaArray.map(col => {
           let def = `  ${col.column_name} ${col.data_type}`;
           if (col.is_nullable === 'NO') def += ' NOT NULL';
           if (col.column_default) def += ` DEFAULT ${col.column_default}`;
@@ -59,13 +72,14 @@ class BackupManager {
         backupContent += `\n);\n\n`;
 
         const rowsQuery = `SELECT * FROM ${tableName}`;
-        const rows = await (sql as any).unsafe(rowsQuery);
+        const rows = await NeonDatabase.query(rowsQuery);
+        const rowsArray = rows as unknown as Record<string, unknown>[];
         
-        if (rows.length > 0) {
+        if (rowsArray.length > 0) {
           backupContent += `-- Dados da tabela ${tableName}\n`;
           
-          for (const row of rows) {
-            const values = Object.values(row as any).map(val => {
+          for (const row of rowsArray) {
+            const values = Object.values(row).map(val => {
               if (val === null) return 'NULL';
               if (typeof val === 'string') return `'${String(val).replace(/'/g, "''")}'`;
               return val;
@@ -104,7 +118,7 @@ class BackupManager {
       
       for (const statement of statements) {
         if (statement.trim()) {
-          await (sql as any).unsafe(statement.trim());
+          await NeonDatabase.query(statement.trim());
         }
       }
       
@@ -144,4 +158,3 @@ class BackupManager {
 }
 
 export { BackupManager };
-

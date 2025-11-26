@@ -3,6 +3,16 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PratoRow {
+    id: number;
+    nome: string;
+    descricao: string;
+    preco: number;
+    imagem: string;
+    categoria_id: number;
+    categoria_nome: string;
+}
+
 export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
@@ -41,7 +51,7 @@ export async function GET(request: Request) {
             `;
         }
 
-        const processedPratos = pratos.map((prato: Record<string, unknown>) => ({
+        const processedPratos = (pratos as unknown as PratoRow[]).map((prato) => ({
             ...prato,
             preco: Number(prato.preco),
             esgotado: false,
@@ -67,11 +77,12 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { nome, descricao, preco, categoria_id, imagem } = body;
 
-        const [prato] = await sql`
+        const result = await sql`
             INSERT INTO pratos (nome, descricao, preco_base, categoria_id, imagem_card_url)
             VALUES (${nome}, ${descricao}, ${preco}, ${categoria_id}, ${imagem})
             RETURNING id, nome, preco_base as preco
         `;
+        const prato = (result as unknown as { id: number; nome: string; preco: number }[])[0];
 
         return NextResponse.json({
             success: true,

@@ -19,8 +19,9 @@ async function main() {
     
     console.log('\n🔄 Testando conexão...');
     const result = await sql`SELECT version()`;
+    const resultArray = result as unknown as { version: string }[];
     console.log(`✅ Conexão estabelecida`);
-    console.log(`   PostgreSQL: ${(result[0] as any).version}`);
+    console.log(`   PostgreSQL: ${resultArray[0].version}`);
 
     console.log('\n📊 Verificando tabelas...');
     const tables = await sql`
@@ -30,11 +31,12 @@ async function main() {
       ORDER BY tablename
     `;
     
-    if (tables.length === 0) {
+    const tablesArray = tables as unknown as { tablename: string }[];
+    if (tablesArray.length === 0) {
       console.log('⚠️  Nenhuma tabela encontrada. Execute as migrações: npm run migrate:up');
     } else {
-      console.log(`✅ ${tables.length} tabela(s) encontrada(s):`);
-      tables.forEach((table: any) => {
+      console.log(`✅ ${tablesArray.length} tabela(s) encontrada(s):`);
+      tablesArray.forEach((table) => {
         console.log(`   - ${table.tablename}`);
       });
     }

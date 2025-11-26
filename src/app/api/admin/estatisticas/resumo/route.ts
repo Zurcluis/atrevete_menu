@@ -11,12 +11,13 @@ export async function GET() {
         let faturamento_hoje = 0;
 
         try {
-            const [mesasStats] = await sql`
+            const mesasStatsResult = await sql`
                 SELECT 
                     COUNT(*) FILTER (WHERE estado = 'livre')::int as livres,
                     COUNT(*) FILTER (WHERE estado != 'livre')::int as ocupadas
                 FROM mesas
             `;
+            const mesasStats = (mesasStatsResult as unknown as { livres: number; ocupadas: number }[])[0];
             mesas_livres = mesasStats?.livres || 0;
             mesas_ocupadas = mesasStats?.ocupadas || 0;
         } catch {
@@ -24,13 +25,14 @@ export async function GET() {
         }
 
         try {
-            const [pedidosStats] = await sql`
+            const pedidosStatsResult = await sql`
                 SELECT 
                     COUNT(*)::int as total,
                     COALESCE(SUM(CASE WHEN estado = 'pago' THEN total ELSE 0 END), 0)::numeric as faturamento
                 FROM pedidos
                 WHERE DATE(created_at) = CURRENT_DATE
             `;
+            const pedidosStats = (pedidosStatsResult as unknown as { total: number; faturamento: number }[])[0];
             pedidos_hoje = pedidosStats?.total || 0;
             faturamento_hoje = Number(pedidosStats?.faturamento) || 0;
         } catch {

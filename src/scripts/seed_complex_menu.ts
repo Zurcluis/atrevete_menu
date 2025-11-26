@@ -36,11 +36,12 @@ async function seed() {
 
         const catMap = new Map();
         for (const cat of categorias) {
-            const [res] = await sql`
+            const result = await sql`
         INSERT INTO categorias_menu (nome, ordem) 
         VALUES (${cat.nome}, ${cat.ordem}) 
         RETURNING id, nome
       `;
+            const res = (result as unknown as { id: number; nome: string }[])[0];
             catMap.set(res.nome, res.id);
         }
 

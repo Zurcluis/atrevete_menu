@@ -3,6 +3,28 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PedidoRow {
+    id: number;
+    mesa_id: number;
+    mesa_codigo: string;
+    estado: string;
+    total: number;
+    created_at: string;
+    tempo_minutos: number;
+}
+
+interface ItemRow {
+    id: number;
+    quantidade: number;
+    preco: number;
+    observacoes: string;
+    prato_nome: string;
+}
+
+interface PedidoInsertRow {
+    id: number;
+}
+
 export async function GET() {
     try {
         const pedidos = await sql`
@@ -28,7 +50,7 @@ export async function GET() {
                 p.created_at DESC
         `;
 
-        const processedPedidos = await Promise.all(pedidos.map(async (pedido: Record<string, unknown>) => {
+        const processedPedidos = await Promise.all((pedidos as unknown as PedidoRow[]).map(async (pedido) => {
             const itens = await sql`
                 SELECT 
                     ip.id,
@@ -41,7 +63,7 @@ export async function GET() {
                 WHERE ip.pedido_id = ${pedido.id}
             `;
 
-            const itensProcessados = itens.map((item: Record<string, unknown>) => {
+            const itensProcessados = (itens as unknown as ItemRow[]).map((item) => {
                 let nome = item.prato_nome as string;
                 let notas = null;
 
@@ -89,11 +111,12 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { itens, total, mesa_id } = body;
 
-        const [pedido] = await sql`
+        const pedidoResult = await sql`
             INSERT INTO pedidos (mesa_id, estado, total)
             VALUES (${mesa_id || null}, 'enviado', ${total})
             RETURNING id
         `;
+        const pedido = (pedidoResult as unknown as PedidoInsertRow[])[0];
 
         for (const item of itens) {
             let pratoId = null;

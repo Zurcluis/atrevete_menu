@@ -3,6 +3,12 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface MesaUpdateRow {
+    id: number;
+    codigo: string;
+    estado: string;
+}
+
 export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
@@ -12,12 +18,13 @@ export async function PATCH(
         const body = await request.json();
         const { estado } = body;
 
-        const [mesa] = await sql`
+        const result = await sql`
             UPDATE mesas 
             SET estado = ${estado}, updated_at = NOW()
             WHERE id = ${parseInt(id)}
             RETURNING id, codigo, estado
         `;
+        const mesa = (result as unknown as MesaUpdateRow[])[0];
 
         if (!mesa) {
             return NextResponse.json(

@@ -3,6 +3,19 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface MesaRow {
+    id: number;
+    codigo: string;
+    zona: string;
+    estado: string;
+    pedido_ativo: {
+        id: number;
+        total: number;
+        itens: number;
+        tempo_minutos: number;
+    } | null;
+}
+
 export async function GET() {
     try {
         const mesas = await sql`
@@ -28,11 +41,11 @@ export async function GET() {
             ORDER BY m.codigo ASC
         `;
 
-        const processedMesas = mesas.map((mesa: Record<string, unknown>) => ({
+        const processedMesas = (mesas as unknown as MesaRow[]).map((mesa) => ({
             ...mesa,
             pedido_ativo: mesa.pedido_ativo ? {
-                ...mesa.pedido_ativo as Record<string, unknown>,
-                tempo_minutos: Math.round((mesa.pedido_ativo as Record<string, number>).tempo_minutos || 0)
+                ...mesa.pedido_ativo,
+                tempo_minutos: Math.round(mesa.pedido_ativo.tempo_minutos || 0)
             } : null
         }));
 
@@ -54,11 +67,12 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { codigo, zona, tipo_mesa } = body;
 
-        const [mesa] = await sql`
+        const result = await sql`
             INSERT INTO mesas (codigo, zona, tipo_mesa, estado)
             VALUES (${codigo}, ${zona}, ${tipo_mesa || '4 lugares'}, 'livre')
             RETURNING id, codigo, zona, estado
         `;
+        const mesa = (result as unknown as { id: number; codigo: string; zona: string; estado: string }[])[0];
 
         return NextResponse.json({
             success: true,

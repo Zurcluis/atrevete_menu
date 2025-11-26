@@ -3,6 +3,17 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PratoRow {
+    id: number;
+    nome: string;
+    descricao: string;
+    preco: number;
+    imagem: string;
+    permitir_personalizar: boolean;
+    pode_mostrar_na_mesa: boolean;
+    configuracao: unknown;
+}
+
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ categoriaId: string }> }
@@ -25,7 +36,7 @@ export async function GET(
             ORDER BY nome ASC
         `;
 
-        const processedPratos = pratos.map((prato: Record<string, unknown>) => ({
+        const processedPratos = (pratos as unknown as PratoRow[]).map((prato) => ({
             ...prato,
             preco: Number(prato.preco)
         }));

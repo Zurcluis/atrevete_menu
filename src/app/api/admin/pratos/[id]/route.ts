@@ -3,6 +3,11 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PratoUpdateRow {
+    id: number;
+    nome: string;
+}
+
 export async function PATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
@@ -53,9 +58,10 @@ export async function PATCH(
             RETURNING id, nome
         `;
 
-        const result = await sql.query(query, values);
+        const result = await NeonDatabase.query(query, values);
+        const resultArray = result as unknown as PratoUpdateRow[];
 
-        if (!result || result.length === 0) {
+        if (!resultArray || resultArray.length === 0) {
             return NextResponse.json(
                 { success: false, error: 'Prato não encontrado' },
                 { status: 404 }
@@ -64,7 +70,7 @@ export async function PATCH(
 
         return NextResponse.json({
             success: true,
-            data: result[0]
+            data: resultArray[0]
         });
     } catch (error) {
         console.error('Erro ao atualizar prato:', error);

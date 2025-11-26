@@ -3,6 +3,29 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PedidoRow {
+    id: number;
+    mesa_id: number;
+    mesa_codigo: string;
+    estado: string;
+    total: number;
+    created_at: string;
+    tempo_minutos: number;
+}
+
+interface ItemRow {
+    id: number;
+    quantidade: number;
+    preco: number;
+    observacoes: string;
+    prato_nome: string;
+}
+
+interface PedidoUpdateRow {
+    id: number;
+    estado: string;
+}
+
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
@@ -32,18 +55,19 @@ export async function GET(
             WHERE p.id = ${pedidoId}
         `;
 
-        if (!pedidos || pedidos.length === 0) {
+        const pedidosArray = pedidos as unknown as PedidoRow[];
+        if (!pedidosArray || pedidosArray.length === 0) {
             return NextResponse.json(
                 { success: false, error: 'Pedido não encontrado' },
                 { status: 404 }
             );
         }
 
-        const pedido = pedidos[0];
+        const pedido = pedidosArray[0];
 
-        let itens = [];
+        let itensArray: ItemRow[] = [];
         try {
-            itens = await sql`
+            const itens = await sql`
                 SELECT 
                     ip.id,
                     ip.quantidade,
@@ -54,11 +78,12 @@ export async function GET(
                 LEFT JOIN pratos pr ON pr.id = ip.prato_id
                 WHERE ip.pedido_id = ${pedidoId}
             `;
+            itensArray = itens as unknown as ItemRow[];
         } catch {
             // Ignore se falhar
         }
 
-        const itensProcessados = itens.map((item: Record<string, unknown>) => {
+        const itensProcessados = itensArray.map((item) => {
             let nome = item.prato_nome as string;
             let notas = null;
 
@@ -135,7 +160,8 @@ export async function PATCH(
             RETURNING id, estado
         `;
 
-        if (!result || result.length === 0) {
+        const resultArray = result as unknown as PedidoUpdateRow[];
+        if (!resultArray || resultArray.length === 0) {
             return NextResponse.json(
                 { success: false, error: 'Pedido não encontrado' },
                 { status: 404 }
@@ -144,7 +170,7 @@ export async function PATCH(
 
         return NextResponse.json({
             success: true,
-            data: result[0]
+            data: resultArray[0]
         });
     } catch (error) {
         console.error('Erro ao atualizar pedido:', error);

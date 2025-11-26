@@ -3,6 +3,12 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface VendaRow {
+    data: string;
+    pedidos: number;
+    faturamento: number;
+}
+
 export async function GET(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
@@ -27,7 +33,7 @@ export async function GET(request: Request) {
             ORDER BY data ASC
         `;
 
-        const processedVendas = vendas.map((v: Record<string, unknown>) => ({
+        const processedVendas = (vendas as unknown as VendaRow[]).map((v) => ({
             data: v.data,
             pedidos: v.pedidos,
             faturamento: Number(v.faturamento)

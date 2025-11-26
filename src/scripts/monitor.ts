@@ -17,9 +17,10 @@ async function main() {
     console.log('\n📈 Estatísticas do Banco:\n');
     console.log(JSON.stringify(dbStats, null, 2));
     
-    if (slowQueries.length > 0) {
+    const slowQueriesArray = slowQueries as unknown as unknown[];
+    if (slowQueriesArray.length > 0) {
       console.log('\n🐌 Queries Lentas:\n');
-      console.log(JSON.stringify(slowQueries, null, 2));
+      console.log(JSON.stringify(slowQueriesArray, null, 2));
     }
   } catch (error) {
     console.error('❌ Erro:', error);

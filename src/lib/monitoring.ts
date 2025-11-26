@@ -8,6 +8,10 @@ interface QueryMetrics {
   error?: string;
 }
 
+interface ConnectionStats {
+  active_connections: number;
+}
+
 class DatabaseMonitor {
   private metrics: QueryMetrics[] = [];
   private slowQueryThreshold = 1000;
@@ -65,9 +69,9 @@ class DatabaseMonitor {
       WHERE state = 'active'
     `;
 
-    let tableStats;
+    let tableStats: unknown[] = [];
     try {
-      tableStats = await sql`
+      const result = await sql`
         SELECT 
           schemaname,
           relname as table_name,
@@ -84,13 +88,14 @@ class DatabaseMonitor {
         ORDER BY n_live_tup DESC
         LIMIT 20
       `;
-    } catch (error) {
+      tableStats = result as unknown as unknown[];
+    } catch {
       tableStats = [];
     }
 
-    let indexStats;
+    let indexStats: unknown[] = [];
     try {
-      indexStats = await sql`
+      const result = await sql`
         SELECT 
           schemaname,
           tablename,
@@ -103,12 +108,14 @@ class DatabaseMonitor {
         ORDER BY idx_scan DESC
         LIMIT 20
       `;
-    } catch (error) {
+      indexStats = result as unknown as unknown[];
+    } catch {
       indexStats = [];
     }
 
+    const connectionsArray = connections as unknown as ConnectionStats[];
     return {
-      connections: connections[0],
+      connections: connectionsArray[0],
       tables: tableStats,
       indexes: indexStats,
     };
@@ -133,7 +140,7 @@ class DatabaseMonitor {
       `;
       
       return slowQueries;
-    } catch (error) {
+    } catch {
       console.warn('pg_stat_statements não disponível');
       return [];
     }

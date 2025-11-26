@@ -32,7 +32,7 @@ class MigrationManager {
     const result = await sql`
       SELECT name FROM migrations ORDER BY id
     `;
-    return result.map((row: any) => row.name);
+    return (result as unknown as { name: string }[]).map(row => row.name);
   }
 
   async loadMigrations(): Promise<Migration[]> {
@@ -44,6 +44,7 @@ class MigrationManager {
     
     for (const file of files) {
       const migrationPath = join(this.migrationsPath, file);
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
       const migration = require(migrationPath);
       
       migrations.push({

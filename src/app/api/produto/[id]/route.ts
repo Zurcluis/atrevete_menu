@@ -3,6 +3,15 @@ import { NeonDatabase } from '@/lib/database';
 
 const sql = NeonDatabase.getInstance();
 
+interface PratoRow {
+    id: number;
+    nome: string;
+    descricao: string;
+    preco: number;
+    imagem: string;
+    configuracao: unknown;
+}
+
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
@@ -10,7 +19,7 @@ export async function GET(
     try {
         const { id } = await params;
 
-        const [prato] = await sql`
+        const result = await sql`
       SELECT 
         id,
         nome,
@@ -21,6 +30,7 @@ export async function GET(
       FROM pratos
       WHERE id = ${parseInt(id)}
     `;
+        const prato = (result as unknown as PratoRow[])[0];
 
         if (!prato) {
             return NextResponse.json(
@@ -29,7 +39,6 @@ export async function GET(
             );
         }
 
-        // Ensure preco is a number
         const data = {
             ...prato,
             preco: Number(prato.preco)
