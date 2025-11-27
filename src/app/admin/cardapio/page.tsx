@@ -110,7 +110,7 @@ export default function CardapioAdmin() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0a0a0a] text-white">
+        <div className="min-h-screen bg-[#0a0a0a] text-white pb-24">
             {/* Header */}
             <header className="sticky top-0 z-50 bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-white/10">
                 <div className="max-w-7xl mx-auto px-4 py-4">
@@ -142,24 +142,6 @@ export default function CardapioAdmin() {
                     >
                         + Novo Prato
                     </button>
-                </div>
-
-                {/* Categorias Tabs */}
-                <div className="flex gap-2 overflow-x-auto pb-4 mb-6">
-                    {categorias.map((cat) => (
-                        <button
-                            key={cat.id}
-                            onClick={() => setSelectedCategoria(cat.id)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-full whitespace-nowrap transition-all ${
-                                selectedCategoria === cat.id
-                                    ? 'bg-[#FF6B2C] text-white'
-                                    : 'bg-white/10 text-white/70 hover:bg-white/20'
-                            }`}
-                        >
-                            <span className="font-medium">{cat.nome}</span>
-                            <span className="text-sm opacity-70">{cat.total_pratos}</span>
-                        </button>
-                    ))}
                 </div>
 
                 {/* Pratos List */}
@@ -223,6 +205,34 @@ export default function CardapioAdmin() {
                     )}
                 </div>
             </main>
+
+            {/* Categorias Bottom Nav - Fixed no fundo para fácil acesso mobile */}
+            <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0a0a0a]/95 backdrop-blur-md border-t border-white/10 safe-area-bottom">
+                <div className="max-w-7xl mx-auto px-4 py-3">
+                    <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+                        {categorias.map((cat) => (
+                            <button
+                                key={cat.id}
+                                onClick={() => setSelectedCategoria(cat.id)}
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap transition-all text-sm ${
+                                    selectedCategoria === cat.id
+                                        ? 'bg-[#FF6B2C] text-white shadow-lg shadow-[#FF6B2C]/30'
+                                        : 'bg-white/10 text-white/70 hover:bg-white/20'
+                                }`}
+                            >
+                                <span className="font-medium">{cat.nome}</span>
+                                <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                                    selectedCategoria === cat.id
+                                        ? 'bg-white/20'
+                                        : 'bg-white/10'
+                                }`}>
+                                    {cat.total_pratos}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </nav>
 
             {/* Modal de Edição */}
             {showModal && (

@@ -306,9 +306,37 @@ function MenuContent() {
                 )}
             </main>
 
+            {/* Category Bottom Nav - Fixed para fácil acesso mobile */}
+            <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[#0A0A0A]/95 backdrop-blur-md border-t border-white/10 safe-area-bottom">
+                <div className="px-5 py-3">
+                    <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
+                        {categorias.map((cat) => (
+                            <button
+                                key={cat.id}
+                                onClick={() => handleCategoriaClick(cat.id)}
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap transition-all text-sm ${
+                                    activeCategoriaId === cat.id
+                                        ? 'bg-[#D4A03A] text-black font-semibold shadow-lg shadow-[#D4A03A]/30'
+                                        : 'bg-white/10 text-white/70 hover:bg-white/20'
+                                }`}
+                            >
+                                <span>{cat.nome}</span>
+                                <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                                    activeCategoriaId === cat.id
+                                        ? 'bg-black/20'
+                                        : 'bg-white/10'
+                                }`}>
+                                    {cat.total_pratos}
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </nav>
+
             {/* Floating Cart Button */}
             {cartItemCount > 0 && (
-                <div className="fixed bottom-6 left-5 right-5 z-50 animate-slide-in-up safe-area-bottom">
+                <div className="fixed bottom-20 left-5 right-5 z-50 animate-slide-in-up">
                     <button
                         onClick={() => router.push('/cart')}
                         className="fab-cart w-full animate-pulse-gold"
