@@ -33,6 +33,7 @@ export async function GET(request: Request) {
                 FROM pratos p
                 LEFT JOIN categorias_menu c ON c.id = p.categoria_id
                 WHERE p.categoria_id = ${parseInt(categoriaId)}
+                  AND (p.ativo = true OR p.ativo IS NULL)
                 ORDER BY p.nome ASC
             `;
         } else {
@@ -47,6 +48,7 @@ export async function GET(request: Request) {
                     c.nome as categoria_nome
                 FROM pratos p
                 LEFT JOIN categorias_menu c ON c.id = p.categoria_id
+                WHERE p.ativo = true OR p.ativo IS NULL
                 ORDER BY c.ordem ASC, p.nome ASC
             `;
         }

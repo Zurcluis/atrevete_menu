@@ -33,6 +33,7 @@ export async function GET(
                 configuracao
             FROM pratos
             WHERE categoria_id = ${parseInt(categoriaId)}
+              AND (ativo = true OR ativo IS NULL)
             ORDER BY nome ASC
         `;
 

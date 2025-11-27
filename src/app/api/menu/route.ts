@@ -12,7 +12,7 @@ export async function GET() {
                 c.ordem,
                 COUNT(p.id)::int as total_pratos
             FROM categorias_menu c
-            LEFT JOIN pratos p ON p.categoria_id = c.id
+            LEFT JOIN pratos p ON p.categoria_id = c.id AND (p.ativo = true OR p.ativo IS NULL)
             GROUP BY c.id, c.nome, c.ordem
             ORDER BY c.ordem ASC
         `;
