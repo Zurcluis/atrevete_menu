@@ -196,22 +196,22 @@ function MenuContent() {
             </header>
 
             {/* Main Content */}
-            <main className="px-5 py-6 pb-32">
+            <main className="px-5 py-6 pb-32 max-w-7xl mx-auto">
                 {loadingPratos ? (
-                    <div className="grid grid-cols-1 gap-5">
-                        {[1, 2, 3].map((i) => (
-                            <div key={i} className="glass-card animate-pulse">
-                                <div className="h-48 bg-white/5 shimmer" />
-                                <div className="p-5 space-y-3">
-                                    <div className="h-5 bg-white/10 rounded-lg w-3/4 shimmer" />
-                                    <div className="h-4 bg-white/5 rounded-lg w-full shimmer" />
-                                    <div className="h-10 bg-white/10 rounded-xl w-1/3 shimmer" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                        {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+                            <div key={i} className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden animate-pulse">
+                                <div className="aspect-[16/10] md:aspect-[16/9] bg-white/5" />
+                                <div className="p-4 space-y-2">
+                                    <div className="h-4 bg-white/10 rounded w-3/4" />
+                                    <div className="h-3 bg-white/5 rounded w-full" />
+                                    <div className="h-9 bg-white/10 rounded-xl w-full mt-3" />
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 gap-5">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {pratos.map((prato, index) => {
                             const isAdded = addedItems.has(prato.id);
                             const showPersonalize = isBrunchCategory && prato.configuracao;
@@ -219,40 +219,39 @@ function MenuContent() {
                             return (
                                 <div
                                     key={prato.id}
-                                    className={`product-card animate-fade-in-up stagger-${Math.min(index + 1, 8)} ${
-                                        isAdded ? 'glass-card-gold' : ''
-                                    }`}
+                                    className={`bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all hover:border-white/20 hover:bg-white/[0.07] animate-fade-in-up stagger-${Math.min(index + 1, 8)} ${
+                                        isAdded ? 'ring-2 ring-emerald-500/50' : ''
+                                    } group`}
                                     style={{ opacity: 0 }}
                                 >
                                     {/* Image */}
                                     {prato.imagem && (
-                                        <div className="product-card-image">
+                                        <div className="relative w-full aspect-[16/10] md:aspect-[16/9] overflow-hidden">
                                             <Image
                                                 src={prato.imagem}
                                                 alt={prato.nome}
                                                 fill
-                                                sizes="(max-width: 768px) 100vw, 50vw"
-                                                className="object-cover"
-                                                priority={index < 2}
+                                                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                                className="object-cover transition-transform duration-500 group-hover:scale-105"
+                                                priority={index < 4}
                                             />
-                                            {/* Gradient Overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                                         </div>
                                     )}
                                     
                                     {/* Content */}
-                                    <div className="product-card-content">
-                                        <div className="flex justify-between items-start gap-4 mb-3">
-                                            <h3 className="product-card-title flex-1">
+                                    <div className="p-4">
+                                        <div className="flex justify-between items-start gap-2 mb-1.5">
+                                            <h3 className="font-bold text-white text-sm md:text-base leading-tight flex-1">
                                                 {prato.nome}
                                             </h3>
-                                            <span className="product-card-price whitespace-nowrap">
+                                            <span className="text-[#D4A03A] font-bold text-sm md:text-base whitespace-nowrap">
                                                 €{prato.preco.toFixed(2)}
                                             </span>
                                         </div>
                                         
                                         {prato.descricao && (
-                                            <p className="product-card-description line-clamp-2">
+                                            <p className="text-white/50 text-xs md:text-sm line-clamp-2 mb-3">
                                                 {prato.descricao}
                                             </p>
                                         )}
@@ -260,15 +259,15 @@ function MenuContent() {
                                         {/* Action Button */}
                                         <button 
                                             onClick={(e) => handlePratoClick(prato, e)}
-                                            className={`w-full py-4 rounded-2xl font-semibold text-base transition-all flex items-center justify-center gap-2 ${
+                                            className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
                                                 isAdded 
-                                                    ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
-                                                    : 'btn-gold'
+                                                    ? 'bg-emerald-500 text-white'
+                                                    : 'bg-[#D4A03A] text-black hover:bg-[#E5B84A]'
                                             }`}
                                         >
                                             {isAdded ? (
                                                 <>
-                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                                                         <polyline points="20 6 9 17 4 12"/>
                                                     </svg>
                                                     Adicionado!
@@ -276,17 +275,17 @@ function MenuContent() {
                                             ) : showPersonalize ? (
                                                 <>
                                                     Personalizar
-                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                         <path d="M5 12h14M12 5l7 7-7 7"/>
                                                     </svg>
                                                 </>
                                             ) : (
                                                 <>
-                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                                                         <line x1="12" y1="5" x2="12" y2="19"/>
                                                         <line x1="5" y1="12" x2="19" y2="12"/>
                                                     </svg>
-                                                    Adicionar ao Pedido
+                                                    Adicionar
                                                 </>
                                             )}
                                         </button>
@@ -296,7 +295,7 @@ function MenuContent() {
                         })}
 
                         {pratos.length === 0 && !loadingPratos && (
-                            <div className="text-center py-16 animate-fade-in">
+                            <div className="col-span-full text-center py-16 animate-fade-in">
                                 <div className="text-6xl mb-4">🍽️</div>
                                 <p className="text-white/50 text-lg">Nenhum prato encontrado</p>
                                 <p className="text-white/30 text-sm mt-2">Selecione outra categoria</p>
