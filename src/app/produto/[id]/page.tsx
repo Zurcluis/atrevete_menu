@@ -200,45 +200,126 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             addItem(cartItemData);
         }
 
-        router.push('/cart');
+        if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
+            router.push('/select-table');
+        }
     };
 
     const getPreviewImage = () => {
         if (!product || !product.nome.toLowerCase().includes('atreve-te')) return null;
-        if (!currentStep) return '/menus/atrevete_a_escolher/inicio.png';
 
+        // Helper functions to get image for each step if selected
+        const getSumoImage = () => {
+            return hasSelection('step_sumo') ? '/menus/atrevete_a_escolher/sumo.jpg' : null;
+        };
+
+        const getBreadImage = () => {
+            const selectedBread = selections['step_pao']?.[0];
+            if (selectedBread === 'pao_chapata') return '/menus/paes/chapata.jpg';
+            if (selectedBread === 'pao_cereais') return '/menus/paes/cereais.jpg';
+            if (selectedBread === 'pao_centeio') return '/menus/paes/centeio_amendoa.jpg';
+            if (selectedBread === 'pao_noz') return '/menus/paes/noz.jpg';
+            if (selectedBread === 'pao_beterraba') return '/menus/paes/beterraba.jpg';
+            return null;
+        };
+
+        const getToppingImage = () => {
+            const selectedTopping = selections['step_panqueca_topping']?.[0];
+            if (!selectedTopping) return null;
+
+            const isBeterraba = selections['step_pao']?.[0] === 'pao_beterraba';
+            const basePath = isBeterraba ? '/menus/toping/beterraba' : '/menus/toping';
+
+            if (selectedTopping === 'top_mel') return `${basePath}/beterraba_mel.jpg`;
+            if (selectedTopping === 'top_nutella') return `${basePath}/beterraba_nutella.jpg`;
+            if (selectedTopping === 'top_kinder') return `${basePath}/beterraba_kinder.jpg`;
+            if (selectedTopping === 'top_pistachio') return `${basePath}/beterraba_pistachio.jpg`;
+            if (selectedTopping === 'top_amendoim') return `${basePath}/beterraba_manteig_amendoin.jpg`;
+            if (selectedTopping === 'top_lottus') return `${basePath}/beterraba_lotus.jpg`;
+            if (selectedTopping === 'top_frutos') return `${basePath}/beterraba_futos_vermelhos.jpg`;
+            if (selectedTopping === 'top_abobora') return `${basePath}/beterraba_abobora.jpg`;
+            return null;
+        };
+
+        const getFruitImage = () => {
+            const selectedFruit = selections['step_panqueca_fruta']?.[0];
+            if (!selectedFruit) return null;
+
+            const isBeterraba = selections['step_pao']?.[0] === 'pao_beterraba';
+            const basePath = isBeterraba ? '/menus/Fruta/beterraba' : '/menus/Fruta';
+
+            if (selectedFruit === 'fruta_abacaxi') return isBeterraba ? `${basePath}/beterraba_ananas.jpg` : `${basePath}/ananas.jpg`;
+            if (selectedFruit === 'fruta_kiwi') return isBeterraba ? `${basePath}/beterraba_kiwi.jpg` : `${basePath}/kiwi.jpg`;
+            if (selectedFruit === 'fruta_banana') return isBeterraba ? `${basePath}/beterraba_banana.jpg` : `${basePath}/banana.jpg`;
+            if (selectedFruit === 'fruta_maca') return isBeterraba ? `${basePath}/maca.jpg` : `${basePath}/maca.jpg`;
+            if (selectedFruit === 'fruta_morango') return isBeterraba ? `${basePath}/beterraba_morango.jpg` : `${basePath}/morango.jpg`;
+            return null;
+        };
+
+        const getIogurteImage = () => {
+            return hasSelection('step_iogurte') ? '/menus/atrevete_a_escolher/iogurte.png' : null;
+        };
+
+        const getDrinkImage = () => {
+            const selectedDrink = selections['step_bebida']?.[0];
+            if (selectedDrink === 'beb_cafe') return '/menus/Bebidas_quentes/cafe.jpg';
+            if (selectedDrink === 'beb_abatanado') return '/menus/Bebidas_quentes/abatanado.jpg';
+            if (selectedDrink === 'beb_cha') return '/menus/Bebidas_quentes/cha.jpg';
+            if (selectedDrink === 'beb_cevada') return '/menus/Bebidas_quentes/cevada.jpg';
+            if (selectedDrink === 'beb_leite_choc') return '/menus/Bebidas_quentes/leite_chocolate.jpg';
+            if (selectedDrink === 'beb_meia_leite') return '/menus/Bebidas_quentes/meia_leite.jpg';
+            if (selectedDrink === 'beb_galao') return '/menus/Bebidas_quentes/galao.jpg';
+            return null;
+        };
+
+        // Main logic: Try to get current step image, otherwise fallback to previous steps
+        if (!currentStep) return '/menus/mesa.png';
         const stepId = currentStep.id;
+
         const hasSelection = (sId: string) => {
             return selections[sId] && selections[sId].length > 0;
         };
 
-        if (stepId === 'step_sumo') {
-            return hasSelection('step_sumo') ? '/menus/atrevete_a_escolher/sumo.jpg' : '/menus/atrevete_a_escolher/inicio.png';
-        }
-        if (stepId === 'step_principal') {
-            return '/menus/atrevete_a_escolher/sumo.jpg';
-        }
-        if (stepId === 'step_pao') {
-            return hasSelection('step_pao') ? '/menus/atrevete_a_escolher/pao.jpg' : '/menus/atrevete_a_escolher/sumo.jpg';
-        }
-        if (stepId === 'step_panqueca_topping') {
-            return hasSelection('step_panqueca_topping') ? '/menus/atrevete_a_escolher/panqueca.png' : '/menus/atrevete_a_escolher/pao.jpg';
-        }
-        if (stepId === 'step_panqueca_fruta') {
-            return hasSelection('step_panqueca_fruta') ? '/menus/atrevete_a_escolher/fruta.jpg' : '/menus/atrevete_a_escolher/panqueca.png';
-        }
-        if (stepId === 'step_iogurte') {
-            return hasSelection('step_iogurte') ? '/menus/atrevete_a_escolher/iogurte.png' : '/menus/atrevete_a_escolher/fruta.jpg';
-        }
-        if (stepId === 'step_bebida') {
-            return hasSelection('step_bebida') ? '/menus/atrevete_a_escolher/completo.jpg' : '/menus/atrevete_a_escolher/iogurte.png';
-        }
+        // Determine the image based on hierarchy
+        let image = '/menus/mesa.png'; // Default initial image
 
-        return '/menus/atrevete_a_escolher/inicio.png';
+        // Step 1: Sumo
+        const sumoImg = getSumoImage();
+        if (sumoImg) image = sumoImg;
+        if (stepId === 'step_sumo') return image;
+
+        // Step 2: Principal (uses Sumo image for now as it has no specific image)
+        if (stepId === 'step_principal') return image;
+
+        // Step 3: Pão
+        const breadImg = getBreadImage();
+        if (breadImg) image = breadImg;
+        if (stepId === 'step_pao') return image;
+
+        // Step 4: Topping
+        const toppingImg = getToppingImage();
+        if (toppingImg) image = toppingImg;
+        if (stepId === 'step_panqueca_topping') return image;
+
+        // Step 5: Fruta
+        const fruitImg = getFruitImage();
+        if (fruitImg) image = fruitImg;
+        if (stepId === 'step_panqueca_fruta') return image;
+
+        // Step 6: Iogurte
+        const iogurteImg = getIogurteImage();
+        if (iogurteImg) image = iogurteImg;
+        if (stepId === 'step_iogurte') return image;
+
+        // Step 7: Bebida
+        const drinkImg = getDrinkImage();
+        if (drinkImg) image = drinkImg;
+        if (stepId === 'step_bebida') return image;
+
+        return image;
     };
 
     const previewImage = getPreviewImage();
-
     const handleRestart = () => {
         if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
             router.push('/select-table');
@@ -331,13 +412,13 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             <header className="header-glass sticky top-0 z-50 safe-area-top">
                 <div className="px-5 py-4">
                     <div className="flex items-center justify-between mb-4">
-                        <button 
-                            onClick={handleBack} 
+                        <button
+                            onClick={handleBack}
                             className="btn-icon"
                             aria-label="Voltar"
                         >
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M15 18l-6-6 6-6"/>
+                                <path d="M15 18l-6-6 6-6" />
                             </svg>
                         </button>
                         <button
@@ -347,7 +428,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                             Recomeçar
                         </button>
                     </div>
-                    
+
                     {/* Progress */}
                     <div className="flex items-center justify-between mb-3">
                         <span className="font-semibold text-white/50 text-sm uppercase tracking-wider">
@@ -357,7 +438,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                     <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
                         <div
                             className="h-full rounded-full transition-all duration-500 ease-out"
-                            style={{ 
+                            style={{
                                 width: `${progressPercent}%`,
                                 background: 'linear-gradient(90deg, #D4A03A 0%, #E8B84A 100%)'
                             }}
@@ -368,10 +449,10 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
             {/* Content */}
             <main className="flex-1 px-5 py-6 max-w-2xl mx-auto w-full">
-                <div className="space-y-6 animate-fade-in-up" style={{ opacity: 0 }}>
-                    {/* Visual Preview Image */}
-                    {product.nome.toLowerCase().includes('atreve-te') && previewImage && (
-                        <div className="glass-card overflow-hidden aspect-video relative">
+                {/* Visual Preview Image - Fixed */}
+                {product.nome.toLowerCase().includes('atreve-te') && previewImage && (
+                    <div className="fixed top-[120px] left-1/2 -translate-x-1/2 w-full max-w-2xl px-5 z-40">
+                        <div className="glass-card overflow-hidden aspect-video relative shadow-2xl">
                             <Image
                                 src={previewImage}
                                 alt="Preview"
@@ -380,7 +461,10 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                                 priority
                             />
                         </div>
-                    )}
+                    </div>
+                )}
+
+                <div className={`space-y-6 animate-fade-in-up ${product.nome.toLowerCase().includes('atreve-te') && previewImage ? 'mt-[280px]' : ''}`} style={{ opacity: 0 }}>
 
                     {/* Step Title */}
                     <div className="space-y-2">
@@ -403,11 +487,10 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                                     <button
                                         key={option.id}
                                         onClick={() => handleOptionSelect(option.id, currentStep.type as 'single' | 'multiple')}
-                                        className={`w-full p-5 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between group animate-fade-in-up ${
-                                            isSelected
-                                                ? 'glass-card-gold border-[#D4A03A]/50'
-                                                : 'glass-card border-transparent hover:border-white/10'
-                                        }`}
+                                        className={`w-full p-5 rounded-2xl border-2 transition-all duration-200 flex items-center justify-between group animate-fade-in-up ${isSelected
+                                            ? 'glass-card-gold border-[#D4A03A]/50'
+                                            : 'glass-card border-transparent hover:border-white/10'
+                                            }`}
                                         style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}
                                     >
                                         <div className="text-left">
@@ -428,7 +511,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                                             {isSelected && (
                                                 <div className="w-7 h-7 rounded-full bg-[#D4A03A] flex items-center justify-center">
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                                        <polyline points="20 6 9 17 4 12"/>
+                                                        <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                 </div>
                                             )}
@@ -466,16 +549,15 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
                     <button
                         onClick={handleNext}
                         disabled={!isStepValid()}
-                        className={`px-8 py-5 rounded-2xl font-bold text-lg transition-all flex items-center gap-2 ${
-                            isStepValid()
-                                ? 'btn-gold'
-                                : 'bg-white/10 text-white/30 cursor-not-allowed'
-                        }`}
+                        className={`px-8 py-5 rounded-2xl font-bold text-lg transition-all flex items-center gap-2 ${isStepValid()
+                            ? 'btn-gold'
+                            : 'bg-white/10 text-white/30 cursor-not-allowed'
+                            }`}
                     >
                         {isLastStep ? 'Finalizar' : 'Próximo Passo'}
                         {!isLastStep && (
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                                <path d="M5 12h14M12 5l7 7-7 7" />
                             </svg>
                         )}
                     </button>

@@ -2,6 +2,8 @@
 
 Sistema completo de gestão de pedidos para restaurante, desenvolvido com Next.js 15, React 19, TypeScript e Neon Database (PostgreSQL).
 
+> 📋 **Documentação de Funcionalidades**: Consulte o [CHANGELOG.md](./CHANGELOG.md) para ver todas as funcionalidades implementadas e atualizações recentes. **Sempre consulte este documento antes de implementar novas funcionalidades.**
+
 ## 🚀 Funcionalidades
 
 ### Para Clientes

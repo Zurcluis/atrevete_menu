@@ -65,7 +65,7 @@ function MenuAtreveteContent() {
     const [topping, setTopping] = useState<string | null>(null);
     const [fruta, setFruta] = useState<string | null>(null);
     const [bebidaQuente, setBebidaQuente] = useState<string | null>(null);
-    
+
     // State to track if user clicked the Sumo card
     const [showSumoDetails, setShowSumoDetails] = useState(false);
 
@@ -192,7 +192,14 @@ function MenuAtreveteContent() {
         if (currentStep === 1) {
             return showSumoDetails ? '/menus/atrevete_a_escolher/sumo.png' : '/menus/atrevete_a_escolher/inicio.png';
         }
-        if (currentStep === 2) return '/menus/atrevete_a_escolher/sumo_de_laranja.png';
+        if (currentStep === 2) {
+            if (tipoPao === 'pao_chapata') return '/menus/paes/chapata.jpg';
+            if (tipoPao === 'pao_cereais') return '/menus/paes/cereais.jpg';
+            if (tipoPao === 'pao_centeio') return '/menus/paes/centeio_amendoa.jpg';
+            if (tipoPao === 'pao_noz') return '/menus/paes/noz.jpg';
+            if (tipoPao === 'pao_beterraba') return '/menus/paes/beterraba.jpg';
+            return '/menus/atrevete_a_escolher/sumo_de_laranja.png';
+        }
         if (currentStep === 3) return '/menus/atrevete_a_escolher/panqueca.png';
         if (currentStep === 4) return '/menus/atrevete_a_escolher/iogurte.png';
         if (currentStep >= 5) return '/menus/atrevete_a_escolher/iogurte.png';
@@ -210,12 +217,12 @@ function MenuAtreveteContent() {
                     <div className="flex items-center gap-3">
                         <button onClick={handleBack} className="text-[var(--atreve-text-muted)] text-sm hover:text-white transition-colors">← Voltar</button>
                     </div>
-                    
+
                     <h1 className="text-lg font-bold text-gradient text-center">
                         {editId ? 'Editar Menu' : 'Menu Atreve-te'}
                     </h1>
-                    
-                    <button 
+
+                    <button
                         onClick={handleRestart}
                         className="flex items-center gap-1 px-3 py-1.5 rounded-full bg-[rgba(255,255,255,0.05)] border border-[var(--glass-border)] text-xs text-[var(--atreve-text-muted)] hover:text-white hover:border-[var(--atreve-primary)] transition-all"
                     >
@@ -253,7 +260,7 @@ function MenuAtreveteContent() {
                 {currentStep === 1 && (
                     <div className="flex flex-col gap-6">
                         <h2 className="text-2xl font-bold text-[var(--atreve-text-main)]">1) Sumo de laranja natural</h2>
-                        <Card 
+                        <Card
                             className={clsx("p-6 cursor-pointer transition-all", showSumoDetails ? "border-[var(--atreve-primary)] bg-[rgba(229,154,71,0.1)]" : "")}
                             onClick={() => setShowSumoDetails(true)}
                         >
