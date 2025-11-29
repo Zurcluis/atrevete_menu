@@ -189,7 +189,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             name: product.nome,
             price: totalPrice,
             quantity: 1,
-            image: product.imagem || '/menus/placeholder.png',
+            image: previewImage || product.imagem || '/menus/placeholder.png',
             selectedOptions,
             notes: notes
         };
@@ -200,9 +200,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
             addItem(cartItemData);
         }
 
-        if (confirm('Tens a certeza que queres recomeçar? O teu progresso atual será perdido.')) {
-            router.push('/select-table');
-        }
+        router.push('/cart');
     };
 
     const getPreviewImage = () => {

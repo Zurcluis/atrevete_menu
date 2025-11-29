@@ -66,6 +66,9 @@ export default function CartPage() {
     };
 
     const getCartItemImage = (item: import('@/store/cart-store').CartItem) => {
+        if (item.image && item.image !== '/menus/placeholder.png') {
+            return item.image;
+        }
         if (item.id === 'menu_atrevete') {
             return '/menus/atrevete_a_escolher/completo.jpg';
         }
@@ -99,13 +102,13 @@ export default function CartPage() {
             {/* Header */}
             <header className="header-glass sticky top-0 z-50 safe-area-top">
                 <div className="flex items-center justify-between px-5 py-4">
-                    <button 
-                        onClick={() => router.back()} 
+                    <button
+                        onClick={() => router.back()}
                         className="btn-icon"
                         aria-label="Voltar"
                     >
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M15 18l-6-6 6-6"/>
+                            <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </button>
                     <h1 className="text-xl font-bold">Pedido da Mesa</h1>
@@ -121,8 +124,8 @@ export default function CartPage() {
                 >
                     <span className="w-8 h-8 rounded-full bg-[#D4A03A]/20 flex items-center justify-center text-[#D4A03A] group-hover:bg-[#D4A03A]/30 transition-colors">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="12" y1="5" x2="12" y2="19"/>
-                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
                         </svg>
                     </span>
                     <span>Adicionar mais itens</span>
@@ -131,8 +134,8 @@ export default function CartPage() {
                 {/* Cart Items */}
                 <div className="flex flex-col gap-4">
                     {items.map((item, index) => (
-                        <div 
-                            key={item.cartItemId} 
+                        <div
+                            key={item.cartItemId}
                             className="glass-card p-5 animate-fade-in-up"
                             style={{ animationDelay: `${index * 50}ms`, opacity: 0 }}
                         >
