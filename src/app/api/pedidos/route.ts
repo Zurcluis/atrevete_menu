@@ -11,6 +11,7 @@ interface PedidoRow {
     total: number;
     created_at: string;
     tempo_minutos: number;
+    pagamento_pedido: boolean;
 }
 
 interface ItemRow {
@@ -35,6 +36,7 @@ export async function GET() {
                 p.estado,
                 p.total,
                 p.created_at,
+                p.pagamento_pedido,
                 EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 60 as tempo_minutos
             FROM pedidos p
             LEFT JOIN mesas m ON m.id = p.mesa_id
@@ -89,6 +91,7 @@ export async function GET() {
                 ...pedido,
                 total: Number(pedido.total),
                 tempo_minutos: Math.round(Number(pedido.tempo_minutos) || 0),
+                pagamento_pedido: pedido.pagamento_pedido || false,
                 itens: itensProcessados
             };
         }));
@@ -120,23 +123,23 @@ export async function POST(request: Request) {
 
         for (const item of itens) {
             let pratoId = null;
-            
+
             if (item.prato_id) {
                 const parsed = parseInt(item.prato_id);
                 if (!isNaN(parsed)) {
                     pratoId = parsed;
                 }
             }
-            
+
             const subtotal = item.preco_unitario * item.quantidade;
-            
+
             let observacoes = item.nome || 'Item';
-            
+
             if (item.opcoes && item.opcoes.length > 0) {
                 const opcoesText = item.opcoes.map((o: { choiceName: string }) => o.choiceName).join(', ');
                 observacoes = `${observacoes} | ${opcoesText}`;
             }
-            
+
             if (item.notas) {
                 observacoes = `${observacoes} | Nota: ${item.notas}`;
             }

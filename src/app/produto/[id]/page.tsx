@@ -326,7 +326,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center">
+            <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center space-y-4">
                     <div className="w-16 h-16 rounded-full border-4 border-[#D4A03A]/20 border-t-[#D4A03A] animate-spin mx-auto" />
                     <p className="text-white/50 font-medium animate-pulse">A carregar...</p>
@@ -337,7 +337,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
     if (!product) {
         return (
-            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center p-6">
+            <div className="min-h-screen flex items-center justify-center p-6">
                 <div className="text-center space-y-4 animate-fade-in-up">
                     <span className="text-6xl">🍽️</span>
                     <p className="text-white/60 text-lg">Produto não encontrado</p>
@@ -351,7 +351,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
 
     if (!product.configuracao || visibleSteps.length === 0) {
         return (
-            <div className="min-h-screen bg-[#0A0A0A] text-white p-6 flex flex-col items-center justify-center">
+            <div className="min-h-screen text-white p-6 flex flex-col items-center justify-center">
                 <div className="max-w-md w-full space-y-6 animate-fade-in-up">
                     {product.imagem && (
                         <div className="glass-card overflow-hidden aspect-video relative">
@@ -405,7 +405,7 @@ export default function ProductPage({ params }: { params: Promise<{ id: string }
     const progressPercent = ((currentStepIndex + 1) / visibleSteps.length) * 100;
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] text-white pb-32 flex flex-col">
+        <div className="min-h-screen text-white pb-32 flex flex-col">
             {/* Header */}
             <header className="header-glass sticky top-0 z-50 safe-area-top">
                 <div className="px-5 py-4">

@@ -45,8 +45,8 @@ function MenuContent() {
             const data = await response.json();
             if (data.success) {
                 setCategorias(data.data);
-                const initialCategoria = categoriaParam 
-                    ? parseInt(categoriaParam) 
+                const initialCategoria = categoriaParam
+                    ? parseInt(categoriaParam)
                     : data.data[0]?.id;
                 if (initialCategoria) {
                     setActiveCategoriaId(initialCategoria);
@@ -97,7 +97,7 @@ function MenuContent() {
 
     const handlePratoClick = (prato: Prato, e: React.MouseEvent) => {
         e.stopPropagation();
-        
+
         if (isBrunchCategory && prato.configuracao) {
             router.push(`/produto/${prato.id}`);
         } else {
@@ -115,7 +115,7 @@ function MenuContent() {
         });
 
         setAddedItems(prev => new Set(prev).add(prato.id));
-        
+
         setTimeout(() => {
             setAddedItems(prev => {
                 const next = new Set(prev);
@@ -137,7 +137,7 @@ function MenuContent() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] text-white">
+        <div className="min-h-screen text-white">
             {/* Header - Glass Effect */}
             <header className="header-glass sticky top-0 z-50">
                 <div className="px-5 pt-4 pb-3 safe-area-top">
@@ -149,7 +149,7 @@ function MenuContent() {
                             aria-label="Voltar"
                         >
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M15 18l-6-6 6-6"/>
+                                <path d="M15 18l-6-6 6-6" />
                             </svg>
                         </button>
 
@@ -165,9 +165,9 @@ function MenuContent() {
                             aria-label="Ver carrinho"
                         >
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <circle cx="9" cy="21" r="1"/>
-                                <circle cx="20" cy="21" r="1"/>
-                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                             </svg>
                             {cartItemCount > 0 && (
                                 <span className="badge-count absolute -top-2 -right-2">
@@ -183,9 +183,8 @@ function MenuContent() {
                             <button
                                 key={cat.id}
                                 onClick={() => handleCategoriaClick(cat.id)}
-                                className={`category-pill animate-fade-in stagger-${Math.min(index + 1, 8)} ${
-                                    activeCategoriaId === cat.id ? 'category-pill-active' : ''
-                                }`}
+                                className={`category-pill animate-fade-in stagger-${Math.min(index + 1, 8)} ${activeCategoriaId === cat.id ? 'category-pill-active' : ''
+                                    }`}
                             >
                                 <span>{cat.nome}</span>
                                 <span className="category-count">{cat.total_pratos}</span>
@@ -219,9 +218,8 @@ function MenuContent() {
                             return (
                                 <div
                                     key={prato.id}
-                                    className={`bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all hover:border-white/20 hover:bg-white/[0.07] animate-fade-in-up stagger-${Math.min(index + 1, 8)} ${
-                                        isAdded ? 'ring-2 ring-emerald-500/50' : ''
-                                    } group`}
+                                    className={`bg-white/5 border border-white/10 rounded-2xl overflow-hidden transition-all hover:border-white/20 hover:bg-white/[0.07] animate-fade-in-up stagger-${Math.min(index + 1, 8)} ${isAdded ? 'ring-2 ring-emerald-500/50' : ''
+                                        } group`}
                                     style={{ opacity: 0 }}
                                 >
                                     {/* Image */}
@@ -238,7 +236,7 @@ function MenuContent() {
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                                         </div>
                                     )}
-                                    
+
                                     {/* Content */}
                                     <div className="p-4">
                                         <div className="flex justify-between items-start gap-2 mb-1.5">
@@ -249,26 +247,25 @@ function MenuContent() {
                                                 €{prato.preco.toFixed(2)}
                                             </span>
                                         </div>
-                                        
+
                                         {prato.descricao && (
                                             <p className="text-white/50 text-xs md:text-sm line-clamp-2 mb-3">
                                                 {prato.descricao}
                                             </p>
                                         )}
-                                        
+
                                         {/* Action Button */}
-                                        <button 
+                                        <button
                                             onClick={(e) => handlePratoClick(prato, e)}
-                                            className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${
-                                                isAdded 
+                                            className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${isAdded
                                                     ? 'bg-emerald-500 text-white'
                                                     : 'bg-[#D4A03A] text-black hover:bg-[#E5B84A]'
-                                            }`}
+                                                }`}
                                         >
                                             {isAdded ? (
                                                 <>
                                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                                        <polyline points="20 6 9 17 4 12"/>
+                                                        <polyline points="20 6 9 17 4 12" />
                                                     </svg>
                                                     Adicionado!
                                                 </>
@@ -276,14 +273,14 @@ function MenuContent() {
                                                 <>
                                                     Personalizar
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                                        <path d="M5 12h14M12 5l7 7-7 7" />
                                                     </svg>
                                                 </>
                                             ) : (
                                                 <>
                                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                        <line x1="12" y1="5" x2="12" y2="19"/>
-                                                        <line x1="5" y1="12" x2="19" y2="12"/>
+                                                        <line x1="12" y1="5" x2="12" y2="19" />
+                                                        <line x1="5" y1="12" x2="19" y2="12" />
                                                     </svg>
                                                     Adicionar
                                                 </>
@@ -313,18 +310,16 @@ function MenuContent() {
                             <button
                                 key={cat.id}
                                 onClick={() => handleCategoriaClick(cat.id)}
-                                className={`flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap transition-all text-sm ${
-                                    activeCategoriaId === cat.id
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-full whitespace-nowrap transition-all text-sm ${activeCategoriaId === cat.id
                                         ? 'bg-[#D4A03A] text-black font-semibold shadow-lg shadow-[#D4A03A]/30'
                                         : 'bg-white/10 text-white/70 hover:bg-white/20'
-                                }`}
+                                    }`}
                             >
                                 <span>{cat.nome}</span>
-                                <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                                    activeCategoriaId === cat.id
+                                <span className={`text-xs px-1.5 py-0.5 rounded-full ${activeCategoriaId === cat.id
                                         ? 'bg-black/20'
                                         : 'bg-white/10'
-                                }`}>
+                                    }`}>
                                     {cat.total_pratos}
                                 </span>
                             </button>
@@ -341,9 +336,9 @@ function MenuContent() {
                         className="fab-cart w-full animate-pulse-gold"
                     >
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="9" cy="21" r="1"/>
-                            <circle cx="20" cy="21" r="1"/>
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                            <circle cx="9" cy="21" r="1" />
+                            <circle cx="20" cy="21" r="1" />
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
                         </svg>
                         <span>Ver Pedido</span>
                         <span className="fab-cart-badge">

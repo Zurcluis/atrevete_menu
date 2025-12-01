@@ -11,6 +11,7 @@ interface PedidoRow {
     total: number;
     created_at: string;
     tempo_minutos: number;
+    pagamento_pedido: boolean;
 }
 
 interface ItemRow {
@@ -49,6 +50,7 @@ export async function GET(
                 p.estado,
                 p.total,
                 p.created_at,
+                p.pagamento_pedido,
                 EXTRACT(EPOCH FROM (NOW() - p.created_at)) / 60 as tempo_minutos
             FROM pedidos p
             LEFT JOIN mesas m ON m.id = p.mesa_id
@@ -116,6 +118,7 @@ export async function GET(
                 created_at: pedido.created_at,
                 tempo_minutos: Math.round(Number(pedido.tempo_minutos) || 0),
                 tempo_estimado: 15,
+                pagamento_pedido: pedido.pagamento_pedido || false,
                 itens: itensProcessados
             }
         });
@@ -144,21 +147,39 @@ export async function PATCH(
         }
 
         const body = await request.json();
-        const { estado } = body;
+        const { estado, pagamento_pedido } = body;
 
-        if (!estado) {
+        if (estado === undefined && pagamento_pedido === undefined) {
             return NextResponse.json(
-                { success: false, error: 'Estado é obrigatório' },
+                { success: false, error: 'Nenhum campo para atualizar' },
                 { status: 400 }
             );
         }
 
-        const result = await sql`
-            UPDATE pedidos 
-            SET estado = ${estado}
-            WHERE id = ${pedidoId}
-            RETURNING id, estado
-        `;
+        // Build dynamic SQL update
+        let result;
+        if (estado !== undefined && pagamento_pedido !== undefined) {
+            result = await sql`
+                UPDATE pedidos 
+                SET estado = ${estado}, pagamento_pedido = ${pagamento_pedido}
+                WHERE id = ${pedidoId}
+                RETURNING id, estado, pagamento_pedido
+            `;
+        } else if (estado !== undefined) {
+            result = await sql`
+                UPDATE pedidos 
+                SET estado = ${estado}
+                WHERE id = ${pedidoId}
+                RETURNING id, estado, pagamento_pedido
+            `;
+        } else {
+            result = await sql`
+                UPDATE pedidos 
+                SET pagamento_pedido = ${pagamento_pedido}
+                WHERE id = ${pedidoId}
+                RETURNING id, estado, pagamento_pedido
+            `;
+        }
 
         const resultArray = result as unknown as PedidoUpdateRow[];
         if (!resultArray || resultArray.length === 0) {

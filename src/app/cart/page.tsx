@@ -98,7 +98,7 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] text-white pb-72">
+        <div className="min-h-screen text-white pb-72">
             {/* Header */}
             <header className="header-glass sticky top-0 z-50 safe-area-top">
                 <div className="flex items-center justify-between px-5 py-4">

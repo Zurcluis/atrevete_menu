@@ -21,6 +21,7 @@ interface Pedido {
     tempo_minutos: number;
     created_at: string;
     itens: ItemPedido[] | null;
+    pagamento_pedido?: boolean;
 }
 
 interface Stats {
@@ -92,7 +93,7 @@ export default function AdminDashboard() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#0A0A0A] flex items-center justify-center">
+            <div className="min-h-screen flex items-center justify-center">
                 <div className="text-center space-y-4">
                     <div className="w-16 h-16 rounded-full border-4 border-[#D4A03A]/20 border-t-[#D4A03A] animate-spin mx-auto" />
                     <p className="text-white/50 font-medium animate-pulse">A carregar dashboard...</p>
@@ -105,7 +106,7 @@ export default function AdminDashboard() {
     const pedidosEmPreparacao = pedidos.filter(p => p.estado === 'em_preparacao');
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] text-white">
+        <div className="min-h-screen text-white">
             <header className="header-glass sticky top-0 z-50">
                 <div className="max-w-7xl mx-auto px-5 py-4">
                     <div className="flex items-center justify-between">
@@ -152,7 +153,7 @@ export default function AdminDashboard() {
                 {/* Pedidos Header */}
                 <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-bold">Pedidos Ativos</h2>
-                    <button 
+                    <button
                         onClick={fetchData}
                         className="btn-glass px-4 py-2 text-sm flex items-center gap-2"
                     >
@@ -171,11 +172,13 @@ export default function AdminDashboard() {
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                         {pedidos.map((pedido) => {
                             const estado = estadoCores[pedido.estado] || estadoCores.enviado;
-                            
+
                             return (
                                 <div
                                     key={pedido.id}
-                                    className={`glass-card p-5 transition-all ${pedido.estado === 'enviado' ? 'ring-2 ring-amber-500/50 animate-pulse' : ''}`}
+                                    className={`glass-card p-5 transition-all ${pedido.estado === 'enviado' ? 'ring-2 ring-amber-500/50 animate-pulse' : ''
+                                        } ${pedido.pagamento_pedido ? 'ring-2 ring-[#D4A03A] shadow-lg shadow-[#D4A03A]/20' : ''
+                                        }`}
                                 >
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
@@ -184,9 +187,20 @@ export default function AdminDashboard() {
                                                 {pedido.mesa_codigo || 'Sem mesa'} • ⏱️ {pedido.tempo_minutos} min
                                             </p>
                                         </div>
-                                        <span className={`text-xs px-3 py-1.5 rounded-full ${estado.bg} ${estado.text} font-bold border ${estado.border}`}>
-                                            {estado.label}
-                                        </span>
+                                        <div className="flex flex-col gap-2 items-end">
+                                            <span className={`text-xs px-3 py-1.5 rounded-full ${estado.bg} ${estado.text} font-bold border ${estado.border}`}>
+                                                {estado.label}
+                                            </span>
+                                            {pedido.pagamento_pedido && pedido.estado === 'servido' && (
+                                                <span className="text-xs px-3 py-1.5 rounded-full bg-[#D4A03A]/20 text-[#D4A03A] font-bold border border-[#D4A03A]/50 animate-pulse flex items-center gap-1">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                        <circle cx="12" cy="12" r="10" />
+                                                        <path d="M12 6v6l4 2" />
+                                                    </svg>
+                                                    💰 CONTA PEDIDA
+                                                </span>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Itens do Pedido */}
@@ -223,7 +237,7 @@ export default function AdminDashboard() {
 
                                     <div className="flex items-center justify-between pt-3 border-t border-white/10">
                                         <span className="text-[#D4A03A] font-bold text-xl">€{pedido.total.toFixed(2)}</span>
-                                        
+
                                         <div className="flex gap-2">
                                             {pedido.estado === 'enviado' && (
                                                 <button

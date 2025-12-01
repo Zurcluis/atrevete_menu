@@ -68,6 +68,7 @@ export interface Order {
   itens: OrderItem[];
   total: number;
   metodoPagamento?: MetodoPagamento;
+  pagamento_pedido?: boolean;
 }
 
 export interface AppState {

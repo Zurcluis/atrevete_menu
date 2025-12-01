@@ -25,9 +25,17 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#0A0A0A] min-h-screen text-white`}
       >
-        {children}
+        {/* Background Glow Effects */}
+        <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+          <div className="absolute top-[-30%] left-[-20%] w-[80%] h-[80%] bg-[#D4A03A] rounded-full blur-[150px] opacity-10" />
+          <div className="absolute bottom-[-30%] right-[-20%] w-[70%] h-[70%] bg-[#C87533] rounded-full blur-[150px] opacity-8" />
+        </div>
+
+        <div className="relative z-10">
+          {children}
+        </div>
       </body>
     </html>
   );

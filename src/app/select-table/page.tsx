@@ -17,10 +17,7 @@ export default function SelectTablePage() {
     };
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-5 relative overflow-hidden safe-area-top safe-area-bottom">
-            {/* Background Glow Effects */}
-            <div className="absolute top-[-30%] left-[-20%] w-[80%] h-[80%] bg-[#D4A03A] rounded-full blur-[150px] opacity-10 pointer-events-none" />
-            <div className="absolute bottom-[-30%] right-[-20%] w-[70%] h-[70%] bg-[#C87533] rounded-full blur-[150px] opacity-8 pointer-events-none" />
+        <div className="min-h-screen flex flex-col items-center justify-center p-5 relative overflow-hidden safe-area-top safe-area-bottom">
 
             <div className="z-10 w-full max-w-lg flex flex-col gap-8 animate-fade-in-up">
                 {/* Logo */}
@@ -39,7 +36,7 @@ export default function SelectTablePage() {
                     {/* Floor Plan */}
                     <div className="w-full relative glass-card p-3 overflow-hidden">
                         <Image
-                            src="/menus/planta-numerada.png"
+                            src="/menus/planta.png"
                             alt="Planta do Restaurante"
                             width={800}
                             height={600}

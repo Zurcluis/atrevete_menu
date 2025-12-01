@@ -18,10 +18,7 @@ export default function IdiomaPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-[#0A0A0A] text-white flex flex-col items-center justify-center p-6 relative overflow-hidden safe-area-top safe-area-bottom">
-            {/* Background Glow */}
-            <div className="absolute top-[-30%] left-[-20%] w-[70%] h-[70%] bg-[#D4A03A] rounded-full blur-[150px] opacity-8 pointer-events-none" />
-            <div className="absolute bottom-[-30%] right-[-20%] w-[60%] h-[60%] bg-[#C87533] rounded-full blur-[150px] opacity-6 pointer-events-none" />
+        <div className="min-h-screen text-white flex flex-col items-center justify-center p-6 relative overflow-hidden safe-area-top safe-area-bottom">
 
             <div className="z-10 w-full max-w-md space-y-10 text-center animate-fade-in-up">
                 {/* Header */}
@@ -48,12 +45,12 @@ export default function IdiomaPage() {
                                 </span>
                                 <div className="absolute inset-0 bg-[#D4A03A]/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
                             </div>
-                            
+
                             {/* Language short code */}
                             <span className="text-2xl font-bold text-white/90 group-hover:text-white transition-colors">
                                 {lang.shortCode}
                             </span>
-                            
+
                             {/* Full name */}
                             <span className="text-sm text-white/50 group-hover:text-white/70 transition-colors font-medium">
                                 {lang.label}
