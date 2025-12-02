@@ -92,14 +92,10 @@ export async function GET() {
         });
     } catch (error) {
         console.error('Erro ao buscar sugestões de checkout:', error);
-        // Retornar estrutura vazia em vez de erro
-        return NextResponse.json({
-            success: true,
-            data: {
-                sobremesa: [],
-                cafe_digestivo: []
-            }
-        });
+        return NextResponse.json(
+            { success: false, error: 'Erro ao buscar sugestões de checkout' },
+            { status: 500 }
+        );
     }
 }
 

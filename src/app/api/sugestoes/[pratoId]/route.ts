@@ -73,8 +73,9 @@ export async function GET(
                     SELECT categoria_id FROM pratos WHERE id = ${parseInt(pratoId)}
                 `;
                 
-                if (pratoResult && pratoResult.length > 0) {
-                    const categoriaId = (pratoResult as unknown as { categoria_id: number }[])[0].categoria_id;
+                const pratoRows = pratoResult as unknown as { categoria_id: number }[];
+                if (pratoRows && pratoRows.length > 0) {
+                    const categoriaId = pratoRows[0].categoria_id;
                     
                     // Buscar sugestões por categoria
                     try {
