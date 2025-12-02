@@ -3,16 +3,25 @@
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { useStore } from '@/store/store';
+import { useCartStore } from '@/store/cart-store';
 import { TableSelector } from '@/components/TableSelector';
 
 export default function SelectTablePage() {
     const router = useRouter();
     const setTable = useStore((state) => state.setTable);
+    const setCartTable = useCartStore((state) => state.setTable);
 
     const handleTableSelect = (code: string) => {
         const cleanCode = code.replace(/[^0-9]/g, '');
         const tableId = `mesa_${cleanCode}`;
+        const tableNumber = parseInt(cleanCode);
+        
+        // Guardar no store principal
         setTable(tableId, `Mesa ${cleanCode}`, 1);
+        
+        // Guardar no cart-store (para enviar com o pedido)
+        setCartTable(tableNumber, `Mesa ${cleanCode}`);
+        
         router.push('/idioma');
     };
 

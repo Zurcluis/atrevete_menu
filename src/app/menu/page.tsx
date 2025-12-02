@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import { useCartStore } from '@/store/cart-store';
+import DishDetailModal, { DishDetails } from '@/components/DishDetailModal';
+import SuggestionsPanel, { SuggestionItem } from '@/components/SuggestionsPanel';
 
 interface Categoria {
     id: number;
@@ -21,6 +23,13 @@ interface Prato {
     permitir_personalizar: boolean;
     pode_mostrar_na_mesa: boolean;
     configuracao: Record<string, unknown> | null;
+    ingredientes_principais?: string;
+    alergenios?: string[];
+    tags_dieteticas?: string[];
+    bebida_sugerida?: string;
+    tempo_preparacao_min?: number;
+    calorias?: number;
+    destaque?: boolean;
 }
 
 function MenuContent() {
@@ -36,6 +45,12 @@ function MenuContent() {
     const [loading, setLoading] = useState(true);
     const [loadingPratos, setLoadingPratos] = useState(false);
     const [addedItems, setAddedItems] = useState<Set<number>>(new Set());
+
+    // Estados para modal de detalhes e sugestões
+    const [selectedDish, setSelectedDish] = useState<DishDetails | null>(null);
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+    const [isSuggestionsPanelOpen, setIsSuggestionsPanelOpen] = useState(false);
+    const [lastAddedDish, setLastAddedDish] = useState<{ id: number; nome: string } | null>(null);
 
     const cartItemCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -105,7 +120,7 @@ function MenuContent() {
         }
     };
 
-    const handleAddToCart = (prato: Prato) => {
+    const handleAddToCart = (prato: Prato, showSuggestions = true) => {
         addItem({
             id: prato.id.toString(),
             name: prato.nome,
@@ -116,6 +131,12 @@ function MenuContent() {
 
         setAddedItems(prev => new Set(prev).add(prato.id));
 
+        // Mostrar painel de sugestões se habilitado
+        if (showSuggestions) {
+            setLastAddedDish({ id: prato.id, nome: prato.nome });
+            setIsSuggestionsPanelOpen(true);
+        }
+
         setTimeout(() => {
             setAddedItems(prev => {
                 const next = new Set(prev);
@@ -123,6 +144,44 @@ function MenuContent() {
                 return next;
             });
         }, 2000);
+    };
+
+    // Abrir modal de detalhes
+    const handleOpenDetails = (prato: Prato) => {
+        setSelectedDish({
+            id: prato.id,
+            nome: prato.nome,
+            descricao: prato.descricao,
+            preco: prato.preco,
+            imagem: prato.imagem,
+            ingredientes_principais: prato.ingredientes_principais,
+            alergenios: prato.alergenios,
+            tags_dieteticas: prato.tags_dieteticas,
+            bebida_sugerida: prato.bebida_sugerida,
+            tempo_preparacao_min: prato.tempo_preparacao_min,
+            calorias: prato.calorias,
+            destaque: prato.destaque,
+        });
+        setIsDetailModalOpen(true);
+    };
+
+    // Adicionar do modal de detalhes
+    const handleAddFromDetails = (dish: DishDetails) => {
+        const prato = pratos.find(p => p.id === dish.id);
+        if (prato) {
+            handleAddToCart(prato, true);
+        }
+    };
+
+    // Adicionar sugestão
+    const handleAddSuggestion = (item: SuggestionItem) => {
+        addItem({
+            id: item.id.toString(),
+            name: item.nome,
+            price: item.preco,
+            quantity: 1,
+            image: item.imagem || '/menus/placeholder.png'
+        });
     };
 
     if (loading) {
@@ -222,9 +281,12 @@ function MenuContent() {
                                         } group`}
                                     style={{ opacity: 0 }}
                                 >
-                                    {/* Image */}
+                                    {/* Image - Clicável para ver detalhes */}
                                     {prato.imagem && (
-                                        <div className="relative w-full aspect-[16/10] md:aspect-[16/9] overflow-hidden">
+                                        <div 
+                                            className="relative w-full aspect-[16/10] md:aspect-[16/9] overflow-hidden cursor-pointer"
+                                            onClick={() => handleOpenDetails(prato)}
+                                        >
                                             <Image
                                                 src={prato.imagem}
                                                 alt={prato.nome}
@@ -234,13 +296,49 @@ function MenuContent() {
                                                 priority={index < 4}
                                             />
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                                            
+                                            {/* Destaque Badge */}
+                                            {prato.destaque && (
+                                                <div className="absolute top-2 left-2 px-2 py-1 bg-[#D4A03A] text-black text-xs font-bold rounded-full flex items-center gap-1 shadow-lg">
+                                                    <span>⭐</span>
+                                                    <span>Chef</span>
+                                                </div>
+                                            )}
+
+                                            {/* Tags dietéticas */}
+                                            {prato.tags_dieteticas && prato.tags_dieteticas.length > 0 && (
+                                                <div className="absolute top-2 right-2 flex gap-1">
+                                                    {prato.tags_dieteticas.slice(0, 2).map((tag) => (
+                                                        <span 
+                                                            key={tag} 
+                                                            className="w-6 h-6 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center text-xs"
+                                                            title={tag}
+                                                        >
+                                                            {tag === 'vegetariano' && '🥬'}
+                                                            {tag === 'vegan' && '🌱'}
+                                                            {tag === 'sem_gluten' && '🌾'}
+                                                            {tag === 'picante' && '🌶️'}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {/* Botão Ver Mais */}
+                                            <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                <span className="px-2 py-1 bg-white/20 backdrop-blur-sm rounded-full text-xs text-white font-medium">
+                                                    Ver detalhes
+                                                </span>
+                                            </div>
                                         </div>
                                     )}
 
                                     {/* Content */}
                                     <div className="p-4">
                                         <div className="flex justify-between items-start gap-2 mb-1.5">
-                                            <h3 className="font-bold text-white text-sm md:text-base leading-tight flex-1">
+                                            <h3 
+                                                className="font-bold text-white text-sm md:text-base leading-tight flex-1 cursor-pointer hover:text-[#D4A03A] transition-colors"
+                                                onClick={() => handleOpenDetails(prato)}
+                                            >
                                                 {prato.nome}
                                             </h3>
                                             <span className="text-[#D4A03A] font-bold text-sm md:text-base whitespace-nowrap">
@@ -254,38 +352,69 @@ function MenuContent() {
                                             </p>
                                         )}
 
-                                        {/* Action Button */}
-                                        <button
-                                            onClick={(e) => handlePratoClick(prato, e)}
-                                            className={`w-full py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${isAdded
-                                                    ? 'bg-emerald-500 text-white'
-                                                    : 'bg-[#D4A03A] text-black hover:bg-[#E5B84A]'
-                                                }`}
-                                        >
-                                            {isAdded ? (
-                                                <>
-                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                                                        <polyline points="20 6 9 17 4 12" />
-                                                    </svg>
-                                                    Adicionado!
-                                                </>
-                                            ) : showPersonalize ? (
-                                                <>
-                                                    Personalizar
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                        <path d="M5 12h14M12 5l7 7-7 7" />
-                                                    </svg>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                                        <line x1="12" y1="5" x2="12" y2="19" />
-                                                        <line x1="5" y1="12" x2="19" y2="12" />
-                                                    </svg>
-                                                    Adicionar
-                                                </>
-                                            )}
-                                        </button>
+                                        {/* Meta Info */}
+                                        {(prato.tempo_preparacao_min || prato.alergenios?.length) && (
+                                            <div className="flex items-center gap-3 text-xs text-white/40 mb-3">
+                                                {prato.tempo_preparacao_min && (
+                                                    <span className="flex items-center gap-1">
+                                                        ⏱️ ~{prato.tempo_preparacao_min}min
+                                                    </span>
+                                                )}
+                                                {prato.alergenios && prato.alergenios.length > 0 && (
+                                                    <span className="flex items-center gap-1 text-amber-400/70">
+                                                        ⚠️ {prato.alergenios.length} alerg.
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {/* Action Buttons */}
+                                        <div className="flex gap-2">
+                                            <button
+                                                onClick={(e) => handlePratoClick(prato, e)}
+                                                className={`flex-1 py-2.5 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2 ${isAdded
+                                                        ? 'bg-emerald-500 text-white'
+                                                        : 'bg-[#D4A03A] text-black hover:bg-[#E5B84A]'
+                                                    }`}
+                                            >
+                                                {isAdded ? (
+                                                    <>
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                                            <polyline points="20 6 9 17 4 12" />
+                                                        </svg>
+                                                        Adicionado!
+                                                    </>
+                                                ) : showPersonalize ? (
+                                                    <>
+                                                        Personalizar
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                            <path d="M5 12h14M12 5l7 7-7 7" />
+                                                        </svg>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                                            <line x1="12" y1="5" x2="12" y2="19" />
+                                                            <line x1="5" y1="12" x2="19" y2="12" />
+                                                        </svg>
+                                                        Adicionar
+                                                    </>
+                                                )}
+                                            </button>
+                                            
+                                            {/* Botão Ver Detalhes */}
+                                            <button
+                                                onClick={() => handleOpenDetails(prato)}
+                                                className="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center transition-colors"
+                                                title="Ver detalhes"
+                                            >
+                                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-white/60">
+                                                    <circle cx="12" cy="12" r="10" />
+                                                    <line x1="12" y1="16" x2="12" y2="12" />
+                                                    <line x1="12" y1="8" x2="12.01" y2="8" />
+                                                </svg>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             );
@@ -346,6 +475,28 @@ function MenuContent() {
                         </span>
                     </button>
                 </div>
+            )}
+
+            {/* Modal de Detalhes do Prato */}
+            <DishDetailModal
+                dish={selectedDish}
+                isOpen={isDetailModalOpen}
+                onClose={() => setIsDetailModalOpen(false)}
+                onAddToCart={handleAddFromDetails}
+            />
+
+            {/* Painel de Sugestões */}
+            {lastAddedDish && (
+                <SuggestionsPanel
+                    pratoId={lastAddedDish.id}
+                    pratoNome={lastAddedDish.nome}
+                    isOpen={isSuggestionsPanelOpen}
+                    onClose={() => {
+                        setIsSuggestionsPanelOpen(false);
+                        setLastAddedDish(null);
+                    }}
+                    onAddSuggestion={handleAddSuggestion}
+                />
             )}
         </div>
     );

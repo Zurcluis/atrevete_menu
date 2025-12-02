@@ -183,9 +183,18 @@ export default function AdminDashboard() {
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
                                             <h3 className="font-bold text-lg">Pedido #{pedido.id}</h3>
-                                            <p className="text-white/50 text-sm">
-                                                {pedido.mesa_codigo || 'Sem mesa'} • ⏱️ {pedido.tempo_minutos} min
-                                            </p>
+                                            <div className="flex items-center gap-2 mt-1">
+                                                <span className={`text-sm font-medium px-2 py-0.5 rounded-lg ${
+                                                    pedido.mesa_codigo 
+                                                        ? 'bg-[#D4A03A]/20 text-[#D4A03A]' 
+                                                        : 'bg-white/10 text-white/40'
+                                                }`}>
+                                                    🪑 {pedido.mesa_codigo || 'Sem mesa'}
+                                                </span>
+                                                <span className="text-white/40 text-sm">
+                                                    ⏱️ {pedido.tempo_minutos} min
+                                                </span>
+                                            </div>
                                         </div>
                                         <div className="flex flex-col gap-2 items-end">
                                             <span className={`text-xs px-3 py-1.5 rounded-full ${estado.bg} ${estado.text} font-bold border ${estado.border}`}>

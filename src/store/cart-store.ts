@@ -30,12 +30,15 @@ export interface CartItem {
 interface CartStore {
     items: CartItem[];
     orderNotes: string;
+    selectedTableId: number | null;
+    selectedTableCode: string | null;
     addItem: (item: Omit<CartItem, 'cartItemId'>) => void;
     updateItem: (cartItemId: string, item: Omit<CartItem, 'cartItemId'>) => void;
     removeItem: (cartItemId: string) => void;
     clearCart: () => void;
     getTotal: () => number;
     setOrderNotes: (notes: string) => void;
+    setTable: (tableId: number | null, tableCode: string | null) => void;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -43,6 +46,12 @@ export const useCartStore = create<CartStore>()(
         (set, get) => ({
             items: [],
             orderNotes: '',
+            selectedTableId: null,
+            selectedTableCode: null,
+
+            setTable: (tableId, tableCode) => {
+                set({ selectedTableId: tableId, selectedTableCode: tableCode });
+            },
 
             addItem: (item) => {
                 const cartItemId = Math.random().toString(36).substring(2, 11);
@@ -66,7 +75,7 @@ export const useCartStore = create<CartStore>()(
             },
 
             clearCart: () => {
-                set({ items: [], orderNotes: '' });
+                set({ items: [], orderNotes: '', selectedTableId: null, selectedTableCode: null });
             },
 
             getTotal: () => {

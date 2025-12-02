@@ -4,16 +4,37 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
 import Image from 'next/image';
+import UpsellModal, { UpsellItem } from '@/components/UpsellModal';
 
 export default function CartPage() {
     const router = useRouter();
-    const { items, removeItem, clearCart, getTotal, orderNotes, setOrderNotes } = useCartStore();
+    const { items, removeItem, clearCart, getTotal, orderNotes, setOrderNotes, addItem, selectedTableId, selectedTableCode } = useCartStore();
     const [sending, setSending] = useState(false);
+    const [showUpsellModal, setShowUpsellModal] = useState(false);
     const total = getTotal();
 
+    // Iniciar processo de checkout (mostra upsell primeiro)
+    const handleStartCheckout = () => {
+        if (items.length === 0) return;
+        setShowUpsellModal(true);
+    };
+
+    // Adicionar item do upsell ao carrinho
+    const handleAddUpsellItem = (item: UpsellItem) => {
+        addItem({
+            id: item.id.toString(),
+            name: item.nome,
+            price: item.preco,
+            quantity: 1,
+            image: item.imagem || '/menus/placeholder.png'
+        });
+    };
+
+    // Confirmar envio do pedido
     const handleSendOrder = async () => {
         if (items.length === 0) return;
 
+        setShowUpsellModal(false);
         setSending(true);
 
         try {
@@ -21,6 +42,7 @@ export default function CartPage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    mesa_id: selectedTableId, // Enviar o ID da mesa
                     itens: items.map(item => ({
                         prato_id: item.id,
                         nome: item.name,
@@ -30,7 +52,7 @@ export default function CartPage() {
                         opcoes: item.selectedOptions
                     })),
                     notas: orderNotes,
-                    total: total
+                    total: getTotal() // Recalcular total após possíveis adições
                 })
             });
 
@@ -111,7 +133,12 @@ export default function CartPage() {
                             <path d="M15 18l-6-6 6-6" />
                         </svg>
                     </button>
-                    <h1 className="text-xl font-bold">Pedido da Mesa</h1>
+                    <div className="text-center">
+                        <h1 className="text-xl font-bold">O Teu Pedido</h1>
+                        {selectedTableCode && (
+                            <p className="text-sm text-[#D4A03A] font-medium">{selectedTableCode}</p>
+                        )}
+                    </div>
                     <div className="w-12" />
                 </div>
             </header>
@@ -234,7 +261,7 @@ export default function CartPage() {
 
                 <div className="flex flex-col gap-3">
                     <button
-                        onClick={handleSendOrder}
+                        onClick={handleStartCheckout}
                         disabled={sending}
                         className={`btn-gold w-full py-5 text-lg ${sending ? 'opacity-70 cursor-not-allowed' : ''}`}
                     >
@@ -256,6 +283,15 @@ export default function CartPage() {
                     </button>
                 </div>
             </div>
+
+            {/* Modal de Upsell - Sugestões antes do checkout */}
+            <UpsellModal
+                isOpen={showUpsellModal}
+                onClose={() => setShowUpsellModal(false)}
+                onAddItem={handleAddUpsellItem}
+                onConfirmCheckout={handleSendOrder}
+                cartTotal={getTotal()}
+            />
         </div>
     );
 }

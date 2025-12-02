@@ -112,11 +112,43 @@ export async function GET() {
 export async function POST(request: Request) {
     try {
         const body = await request.json();
-        const { itens, total, mesa_id } = body;
+        const { itens, total, mesa_id, mesa_codigo } = body;
+
+        // Resolver o ID da mesa
+        let resolvedMesaId = mesa_id || null;
+        
+        // Se temos um mesa_id numérico, tentar buscar a mesa pelo código "Mesa X"
+        if (mesa_id && typeof mesa_id === 'number') {
+            const mesaResult = await sql`
+                SELECT id FROM mesas WHERE codigo = ${'Mesa ' + mesa_id} OR id = ${mesa_id} LIMIT 1
+            `;
+            if (mesaResult && (mesaResult as unknown[]).length > 0) {
+                resolvedMesaId = (mesaResult as unknown as { id: number }[])[0].id;
+            } else {
+                // Mesa não existe, criar automaticamente
+                const novaMesa = await sql`
+                    INSERT INTO mesas (codigo, zona, tipo_mesa, estado)
+                    VALUES (${'Mesa ' + mesa_id}, 'sala', '4 lugares', 'enviado')
+                    ON CONFLICT (codigo) DO UPDATE SET estado = 'enviado'
+                    RETURNING id
+                `;
+                if (novaMesa && (novaMesa as unknown[]).length > 0) {
+                    resolvedMesaId = (novaMesa as unknown as { id: number }[])[0].id;
+                }
+            }
+        } else if (mesa_codigo) {
+            // Buscar pelo código se passado
+            const mesaResult = await sql`
+                SELECT id FROM mesas WHERE codigo = ${mesa_codigo} LIMIT 1
+            `;
+            if (mesaResult && (mesaResult as unknown[]).length > 0) {
+                resolvedMesaId = (mesaResult as unknown as { id: number }[])[0].id;
+            }
+        }
 
         const pedidoResult = await sql`
             INSERT INTO pedidos (mesa_id, estado, total)
-            VALUES (${mesa_id || null}, 'enviado', ${total})
+            VALUES (${resolvedMesaId}, 'enviado', ${total})
             RETURNING id
         `;
         const pedido = (pedidoResult as unknown as PedidoInsertRow[])[0];
