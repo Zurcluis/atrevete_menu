@@ -1,0 +1,2 @@
+﻿src/app/api/sugestoes/[pratoId]/route.ts(76,48): error TS2339: Property 'length' does not exist on type 'Record<string, any>[] | any[][] | FullQueryResults<boolean>'.
+  Property 'length' does not exist on type 'FullQueryResults<boolean>'.

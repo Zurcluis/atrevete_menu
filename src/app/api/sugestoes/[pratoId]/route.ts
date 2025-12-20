@@ -18,7 +18,7 @@ let hasSuggestionTables: boolean | null = null;
 
 async function checkSuggestionTables(): Promise<boolean> {
     if (hasSuggestionTables !== null) return hasSuggestionTables;
-    
+
     try {
         await sql`SELECT 1 FROM prato_sugestoes LIMIT 1`;
         hasSuggestionTables = true;
@@ -72,11 +72,11 @@ export async function GET(
                 const pratoResult = await sql`
                     SELECT categoria_id FROM pratos WHERE id = ${parseInt(pratoId)}
                 `;
-                
-                const pratoRows = pratoResult as unknown as { categoria_id: number }[];
-                if (pratoRows && pratoRows.length > 0) {
-                    const categoriaId = pratoRows[0].categoria_id;
-                    
+
+                const pratoResultArray = pratoResult as unknown as { categoria_id: number }[];
+                if (pratoResultArray && pratoResultArray.length > 0) {
+                    const categoriaId = pratoResultArray[0].categoria_id;
+
                     // Buscar sugestões por categoria
                     try {
                         const sugestoesPorCategoria = await sql`
@@ -98,7 +98,7 @@ export async function GET(
                             ORDER BY cs.ordem ASC
                             LIMIT 6
                         `;
-                        
+
                         sugestoes = sugestoesPorCategoria as unknown as SugestaoRow[];
                     } catch {
                         // Tabela categoria_sugestoes pode não existir
@@ -134,7 +134,7 @@ export async function GET(
                 ORDER BY RANDOM()
                 LIMIT 6
             `;
-            
+
             sugestoes = sugestoesPopulares as unknown as SugestaoRow[];
         }
 
@@ -153,4 +153,3 @@ export async function GET(
         });
     }
 }
-
